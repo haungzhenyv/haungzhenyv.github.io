@@ -19,7 +19,7 @@ window.SITE_DATA = {
     bio: "一个喜欢阅读、偏爱干净排版与效率工具的折腾者。平时关注人工智能辅助创作、个人知识库整理、轻量级网页小工具，以及一切让日常变得更从容的好东西。",
     location: "数字书房 · 在线",
     status: "正在搭建个人数字花园",
-    avatar: "./assets/avatar.svg",
+    avatar: "./assets/avatar-ai.jpg",
     interests: [
       "AI 工作流折腾",
       "独立网页与排版",
@@ -68,6 +68,7 @@ window.SITE_DATA = {
       category: "随笔",
       readTime: "3 分钟",
       featured: true,
+      cover: "./assets/art-digital-garden.jpg",
       excerpt: "在算法信息流之外，保留一块不追热点、只按时间慢慢生长的自留地。它不需要很大，干净、诚实、随时能打开就好。",
       content: `
         <p>社交媒体很好用，但一切都流走得太快。昨天刚认真写下的一段想法，明天就被新的推送压到了看不见的地方；格式、字体、推荐权重，全都不由自己做主。</p>
@@ -83,6 +84,7 @@ window.SITE_DATA = {
       category: "折腾",
       readTime: "4 分钟",
       featured: false,
+      cover: "./assets/art-night-sanctuary.jpg",
       excerpt: "纯白底色 `#FFFFFF` 看久了总有点刺眼，而微黄的米白纸色、衬线标题和克制的朱红印章，能让屏幕也多出几分纸张的呼吸感。",
       content: `
         <p>大多数技术主页喜欢用极客黑或者冷白配色，看起来很酷，但长文读超过五分钟，眼睛就容易累。</p>
@@ -101,6 +103,7 @@ window.SITE_DATA = {
       category: "效率",
       readTime: "3 分钟",
       featured: false,
+      cover: "./assets/art-ai-prism.jpg",
       excerpt: "工具真正的价值，不是替你做决定，而是把查资料、格式整理和重复体力活缩到最短，把注意力还给真正重要的判断。",
       content: `
         <p>这一年试过很多 AI 工具之后，我越发觉得最顺手的用法不是让它“一键包办一切”，而是把它拆进日常的小流程里：</p>
@@ -115,6 +118,7 @@ window.SITE_DATA = {
       category: "指南",
       readTime: "2 分钟",
       featured: false,
+      cover: "./assets/avatar-ai.jpg",
       excerpt: "不需要数据库，也不用学复杂的静态博客生成器。直接编辑本地的 site-content.js 并推上 GitHub，1 分钟自动刷新全网。",
       content: `
         <p>写给以后随时想更新文章的自己，只需三步：</p>
@@ -183,6 +187,37 @@ window.SITE_DATA = {
       title: "硬地骇客 / 独立创造者笔记",
       creator: "通勤 & 散步必听",
       note: "听普通人如何一步步做出小而美、真正解决问题的作品。"
+    }
+  ],
+
+  gallery: [
+    {
+      id: "gal-garden",
+      title: "Twilight Digital Garden",
+      tag: "数字花园",
+      caption: "磨砂玻璃与电光青神经光丝交织的暮色庭院，是这间线上客厅的视觉锚点。",
+      image: "./assets/art-digital-garden.jpg"
+    },
+    {
+      id: "gal-prism",
+      title: "Co-pilot Neural Prism",
+      tag: "思维棱镜",
+      caption: "像折纸般精密的光学晶体悬浮于坐标蓝图之上，寓意把 AI 当成安静高效的副驾驶。",
+      image: "./assets/art-ai-prism.jpg"
+    },
+    {
+      id: "gal-sanctuary",
+      title: "Midnight Study Sanctuary",
+      tag: "深夜书房",
+      caption: "落地窗外是流动的未来天际线，桌上一盏暖铜色台灯和几本纸书留住松弛感。",
+      image: "./assets/art-night-sanctuary.jpg"
+    },
+    {
+      id: "gal-avatar",
+      title: "Night Desk Emblem",
+      tag: "站主徽章",
+      caption: "星图笔记、热茶与台灯构成的主页头像徽章，技术感里保留一点人间烟火。",
+      image: "./assets/avatar-ai.jpg"
     }
   ]
 };

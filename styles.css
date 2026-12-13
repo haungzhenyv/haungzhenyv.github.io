@@ -598,6 +598,32 @@ body {
   border-color: var(--border-strong);
 }
 
+.post-cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(var(--radius-md) - 4px);
+  overflow: hidden;
+  margin-bottom: 14px;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-subtle);
+}
+
+.post-card.featured .post-cover {
+  aspect-ratio: 21 / 9;
+}
+
+.post-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.post-card:hover .post-cover img {
+  transform: scale(1.03);
+}
+
 .post-meta-row {
   display: flex;
   align-items: center;
@@ -730,6 +756,83 @@ body {
 
 .project-link:hover {
   text-decoration: underline;
+}
+
+/* AI 视觉灵感墙 */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.gallery-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  text-align: left;
+  background-color: var(--bg-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  color: inherit;
+  font-family: var(--font-sans);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gallery-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-hover);
+}
+
+.gallery-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: var(--bg-subtle);
+}
+
+.gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.gallery-card:hover .gallery-thumb img {
+  transform: scale(1.04);
+}
+
+.gallery-meta {
+  padding: 16px 18px 18px;
+}
+
+.gallery-meta-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.gallery-title {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  color: var(--text-primary);
+}
+
+.gallery-caption {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  line-height: 1.55;
 }
 
 /* 书影音书架 */
@@ -933,6 +1036,22 @@ body {
   overflow-y: auto;
 }
 
+.reader-cover-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-bottom: 20px;
+  border: 1px solid var(--border-hairline);
+}
+
+.reader-cover-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 .reader-title {
   margin: 0 0 12px;
   font-family: var(--font-serif);
@@ -1062,6 +1181,56 @@ body {
   color: var(--text-muted);
 }
 
+/* 灯箱大图预览 */
+.lightbox-shell {
+  width: min(920px, 100%);
+  max-height: 90vh;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.48);
+}
+
+.lightbox-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.lightbox-title {
+  margin: 4px 0 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+}
+
+.lightbox-media {
+  background-color: #05080f;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  max-height: 68vh;
+}
+
+.lightbox-media img {
+  max-width: 100%;
+  max-height: 68vh;
+  object-fit: contain;
+  display: block;
+}
+
+.lightbox-caption {
+  margin: 0;
+  padding: 14px 20px 18px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
 /* Toast 提示 */
 .toast {
   position: fixed;
@@ -1103,8 +1272,12 @@ body {
   }
   .posts-grid,
   .projects-grid,
+  .gallery-grid,
   .shelf-grid {
     grid-template-columns: 1fr;
+  }
+  .post-card.featured .post-cover {
+    aspect-ratio: 16 / 9;
   }
   .post-card.featured {
     grid-column: span 1;

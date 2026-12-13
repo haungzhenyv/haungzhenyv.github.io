@@ -30,6 +30,7 @@
     categoryFilters: document.getElementById("category-filters"),
     postsGrid: document.getElementById("posts-grid"),
     projectsGrid: document.getElementById("projects-grid"),
+    galleryGrid: document.getElementById("gallery-grid"),
     shelfGrid: document.getElementById("shelf-grid"),
     footerYear: document.getElementById("footer-year"),
     themeToggleBtn: document.getElementById("theme-toggle-btn"),
@@ -41,6 +42,8 @@
     readerCategory: document.getElementById("reader-category"),
     readerDate: document.getElementById("reader-date"),
     readerReadtime: document.getElementById("reader-readtime"),
+    readerCoverWrap: document.getElementById("reader-cover-wrap"),
+    readerCover: document.getElementById("reader-cover"),
     readerTitle: document.getElementById("reader-title"),
     readerExcerpt: document.getElementById("reader-excerpt"),
     readerContent: document.getElementById("reader-content"),
@@ -53,6 +56,12 @@
     searchInput: document.getElementById("search-input"),
     searchResults: document.getElementById("search-results"),
     closeSearchBtn: document.getElementById("close-search-btn"),
+    lightboxModal: document.getElementById("lightbox-modal"),
+    lightboxTag: document.getElementById("lightbox-tag"),
+    lightboxTitle: document.getElementById("lightbox-title"),
+    lightboxImg: document.getElementById("lightbox-img"),
+    lightboxCaption: document.getElementById("lightbox-caption"),
+    closeLightboxBtn: document.getElementById("close-lightbox-btn"),
     toast: document.getElementById("toast")
   };
 
@@ -153,8 +162,12 @@
       card.type = "button";
       const isFeat = post.featured && state.activeCategory === "全部";
       card.className = `post-card${isFeat ? " featured" : ""}`;
+      const coverHtml = post.cover
+        ? `<div class="post-cover"><img src="${escapeHtml(post.cover)}" alt="${escapeHtml(post.title)}" loading="lazy" /></div>`
+        : "";
       card.innerHTML = `
         <div>
+          ${coverHtml}
           <div class="post-meta-row">
             <span class="tag-badge">${escapeHtml(post.category)}</span>
             ${post.featured ? '<span class="tag-badge featured-badge">置顶推荐</span>' : ""}
@@ -194,6 +207,50 @@
     });
   }
 
+  function renderGallery() {
+    if (!els.galleryGrid || !Array.isArray(data.gallery)) return;
+    els.galleryGrid.innerHTML = "";
+    data.gallery.forEach((item) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "gallery-card";
+      card.innerHTML = `
+        <div class="gallery-thumb">
+          <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" />
+        </div>
+        <div class="gallery-meta">
+          <div class="gallery-meta-top">
+            <span class="tag-badge">${escapeHtml(item.tag)}</span>
+            <span class="mono-label">AI ARTWORK</span>
+          </div>
+          <h3 class="gallery-title">${escapeHtml(item.title)}</h3>
+          <p class="gallery-caption">${escapeHtml(item.caption)}</p>
+        </div>
+      `;
+      card.addEventListener("click", () => openLightbox(item));
+      els.galleryGrid.appendChild(card);
+    });
+  }
+
+  function openLightbox(item) {
+    if (!els.lightboxModal) return;
+    els.lightboxTag.textContent = item.tag;
+    els.lightboxTitle.textContent = item.title;
+    els.lightboxImg.src = item.image;
+    els.lightboxImg.alt = item.title;
+    els.lightboxCaption.textContent = item.caption;
+    els.lightboxModal.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeLightbox() {
+    if (!els.lightboxModal) return;
+    els.lightboxModal.classList.add("hidden");
+    if (els.readerModal.classList.contains("hidden") && els.searchModal.classList.contains("hidden")) {
+      document.body.style.overflow = "";
+    }
+  }
+
   function renderShelf() {
     els.shelfGrid.innerHTML = "";
     data.shelf.forEach((item) => {
@@ -217,6 +274,13 @@
     els.readerCategory.textContent = post.category;
     els.readerDate.textContent = post.date;
     els.readerReadtime.textContent = `约 ${post.readTime}`;
+    if (post.cover && els.readerCoverWrap && els.readerCover) {
+      els.readerCover.src = post.cover;
+      els.readerCover.alt = post.title;
+      els.readerCoverWrap.classList.remove("hidden");
+    } else if (els.readerCoverWrap) {
+      els.readerCoverWrap.classList.add("hidden");
+    }
     els.readerTitle.textContent = post.title;
     els.readerExcerpt.textContent = post.excerpt;
     els.readerContent.innerHTML = post.content;
@@ -402,6 +466,13 @@
     });
     els.searchInput.addEventListener("input", (e) => renderSearchResults(e.target.value));
 
+    if (els.closeLightboxBtn && els.lightboxModal) {
+      els.closeLightboxBtn.addEventListener("click", closeLightbox);
+      els.lightboxModal.addEventListener("click", (e) => {
+        if (e.target === els.lightboxModal) closeLightbox();
+      });
+    }
+
     document.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -411,7 +482,8 @@
         e.preventDefault();
         openSearch();
       } else if (e.key === "Escape") {
-        if (!els.searchModal.classList.contains("hidden")) closeSearch();
+        if (els.lightboxModal && !els.lightboxModal.classList.contains("hidden")) closeLightbox();
+        else if (!els.searchModal.classList.contains("hidden")) closeSearch();
         else if (!els.readerModal.classList.contains("hidden")) closeReader();
       }
     });
@@ -650,6 +722,7 @@
   renderCategoryFilters();
   renderPosts();
   renderProjects();
+  renderGallery();
   renderShelf();
   updateGreeting();
   syncThemeButton();

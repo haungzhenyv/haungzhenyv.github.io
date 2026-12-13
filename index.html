@@ -43,6 +43,7 @@
         <a href="#top">客厅</a>
         <a href="#journal">随笔</a>
         <a href="#projects">折腾</a>
+        <a href="#gallery">灵感画廊</a>
         <a href="#shelf">书影音</a>
         <a href="#about">关于</a>
       </nav>
@@ -77,7 +78,7 @@
         <article class="hero-card">
           <div class="hero-top">
             <div class="avatar-frame">
-              <img id="profile-avatar" src="./assets/avatar.svg" alt="HZY 个人头像" />
+              <img id="profile-avatar" src="./assets/avatar-ai.jpg" alt="HZY 个人头像" />
             </div>
             <div class="hero-identity">
               <div class="status-pill">
@@ -148,11 +149,24 @@
       <div class="projects-grid" id="projects-grid"></div>
     </section>
 
+    <!-- AI 视觉灵感墙 -->
+    <section class="section-block" id="gallery" aria-labelledby="gallery-heading">
+      <div class="section-header">
+        <div>
+          <span class="mono-label">03 / AI VISUAL GALLERY</span>
+          <h2 id="gallery-heading">AI 视觉灵感墙</h2>
+        </div>
+        <span class="section-subtitle">点击任意画面可全屏放大欣赏</span>
+      </div>
+
+      <div class="gallery-grid" id="gallery-grid"></div>
+    </section>
+
     <!-- 精选书影音书架 -->
     <section class="section-block" id="shelf" aria-labelledby="shelf-heading">
       <div class="section-header">
         <div>
-          <span class="mono-label">03 / CURATED SHELF</span>
+          <span class="mono-label">04 / CURATED SHELF</span>
           <h2 id="shelf-heading">客厅书影音架</h2>
         </div>
         <span class="section-subtitle">翻过觉得不错，顺手留在这里</span>
@@ -205,6 +219,9 @@
       </div>
 
       <article class="reader-body" id="reader-scroll-area">
+        <div class="reader-cover-wrap hidden" id="reader-cover-wrap">
+          <img id="reader-cover" src="" alt="文章题图" />
+        </div>
         <h1 class="reader-title" id="reader-title"></h1>
         <p class="reader-excerpt" id="reader-excerpt"></p>
         <hr class="reader-divider" />
@@ -225,6 +242,23 @@
         <button class="tool-btn" id="close-search-btn" type="button">ESC</button>
       </div>
       <div class="search-results" id="search-results"></div>
+    </div>
+  </div>
+
+  <!-- 图片灯箱全屏弹窗 -->
+  <div class="modal-backdrop hidden" id="lightbox-modal" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-shell">
+      <div class="lightbox-header">
+        <div>
+          <span class="tag-badge" id="lightbox-tag">AI 灵感</span>
+          <h3 class="lightbox-title" id="lightbox-title"></h3>
+        </div>
+        <button class="tool-btn close-btn" id="close-lightbox-btn" type="button" aria-label="关闭大图">✕ 关闭</button>
+      </div>
+      <div class="lightbox-media">
+        <img id="lightbox-img" src="" alt="" />
+      </div>
+      <p class="lightbox-caption" id="lightbox-caption"></p>
     </div>
   </div>
 
