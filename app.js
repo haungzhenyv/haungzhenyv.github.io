@@ -326,8 +326,8 @@
 
   function syncThemeButton() {
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    els.themeIcon.textContent = isDark ? "☀" : "☾";
-    els.themeLabel.textContent = isDark ? "日光纸感" : "深夜台灯";
+    els.themeIcon.textContent = isDark ? "☀" : "✦";
+    els.themeLabel.textContent = isDark ? "日光蓝图" : "深空科技";
   }
 
   function toggleTheme() {
@@ -424,6 +424,227 @@
     }
   }
 
+  function initTechBackground() {
+    const canvas = document.getElementById("tech-bg-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let nodes = [];
+    let pulses = [];
+    let rafId = null;
+    let running = !reduceMotion;
+    let angle = 0;
+
+    const pointer = { x: -9999, y: -9999, active: false };
+    const LINK_DIST = 148;
+    const MOUSE_DIST = 185;
+
+    function getPalette() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      return isDark
+        ? {
+            node: "rgba(125, 211, 252, 0.72)",
+            nodeAccent: "rgba(224, 114, 83, 0.85)",
+            link: "56, 189, 248",
+            linkMaxAlpha: 0.24,
+            mouseLink: "129, 140, 248",
+            mouseGlow: "rgba(56, 189, 248, 0.14)",
+            pulse: "#38BDF8",
+            orbit: "rgba(56, 189, 248, 0.11)"
+          }
+        : {
+            node: "rgba(2, 132, 199, 0.52)",
+            nodeAccent: "rgba(184, 74, 46, 0.65)",
+            link: "2, 132, 199",
+            linkMaxAlpha: 0.15,
+            mouseLink: "79, 70, 229",
+            mouseGlow: "rgba(2, 132, 199, 0.08)",
+            pulse: "#0284C7",
+            orbit: "rgba(2, 132, 199, 0.09)"
+          };
+    }
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const count = Math.min(82, Math.max(36, Math.floor((width * height) / 17000)));
+      nodes = Array.from({ length: count }, (_, idx) => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.36,
+        vy: (Math.random() - 0.5) * 0.36,
+        r: idx % 7 === 0 ? 2.4 : 1.5,
+        accent: idx % 9 === 0
+      }));
+      pulses = [];
+    }
+
+    function drawOrbitalHud(pal) {
+      const cx = width * 0.84;
+      const cy = height * 0.22;
+      const r1 = Math.min(width, height) * 0.16;
+      const r2 = r1 * 1.38;
+
+      ctx.save();
+      ctx.strokeStyle = pal.orbit;
+      ctx.lineWidth = 1;
+
+      ctx.beginPath();
+      ctx.setLineDash([4, 8]);
+      ctx.arc(cx, cy, r1, angle, angle + Math.PI * 1.45);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.setLineDash([2, 10]);
+      ctx.arc(cx, cy, r2, -angle * 0.7, -angle * 0.7 + Math.PI * 1.15);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(cx - 10, cy);
+      ctx.lineTo(cx + 10, cy);
+      ctx.moveTo(cx, cy - 10);
+      ctx.lineTo(cx, cy + 10);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function stepAndDraw() {
+      const pal = getPalette();
+      ctx.clearRect(0, 0, width, height);
+
+      drawOrbitalHud(pal);
+
+      if (pointer.active) {
+        const grad = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, MOUSE_DIST);
+        grad.addColorStop(0, pal.mouseGlow);
+        grad.addColorStop(1, "transparent");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, MOUSE_DIST, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (!reduceMotion) {
+        angle += 0.0022;
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          n.x += n.vx;
+          n.y += n.vy;
+          if (n.x < -20) n.x = width + 20;
+          else if (n.x > width + 20) n.x = -20;
+          if (n.y < -20) n.y = height + 20;
+          else if (n.y > height + 20) n.y = -20;
+        }
+      }
+
+      for (let i = 0; i < nodes.length; i++) {
+        const a = nodes[i];
+        for (let j = i + 1; j < nodes.length; j++) {
+          const b = nodes[j];
+          const dx = a.x - b.x;
+          const dy = a.y - b.y;
+          const d = Math.hypot(dx, dy);
+          if (d < LINK_DIST) {
+            const alpha = (1 - d / LINK_DIST) * pal.linkMaxAlpha;
+            ctx.strokeStyle = `rgba(${pal.link}, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+
+            if (!reduceMotion && pulses.length < 14 && Math.random() < 0.0012) {
+              pulses.push({ a, b, t: 0, speed: 0.015 + Math.random() * 0.015 });
+            }
+          }
+        }
+
+        if (pointer.active) {
+          const md = Math.hypot(a.x - pointer.x, a.y - pointer.y);
+          if (md < MOUSE_DIST) {
+            const mAlpha = (1 - md / MOUSE_DIST) * 0.38;
+            ctx.strokeStyle = `rgba(${pal.mouseLink}, ${mAlpha.toFixed(3)})`;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(pointer.x, pointer.y);
+            ctx.stroke();
+          }
+        }
+      }
+
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        ctx.fillStyle = n.accent ? pal.nodeAccent : pal.node;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (!reduceMotion && pulses.length) {
+        for (let i = pulses.length - 1; i >= 0; i--) {
+          const p = pulses[i];
+          p.t += p.speed;
+          if (p.t >= 1) {
+            pulses.splice(i, 1);
+            continue;
+          }
+          const px = p.a.x + (p.b.x - p.a.x) * p.t;
+          const py = p.a.y + (p.b.y - p.a.y) * p.t;
+          ctx.fillStyle = pal.pulse;
+          ctx.beginPath();
+          ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function loop() {
+      if (running) {
+        stepAndDraw();
+        rafId = requestAnimationFrame(loop);
+      } else {
+        rafId = null;
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      resize();
+      if (reduceMotion) stepAndDraw();
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
+    });
+
+    window.addEventListener("mouseleave", () => {
+      pointer.active = false;
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (reduceMotion) return;
+      running = !document.hidden;
+      if (running && rafId === null) loop();
+    });
+
+    resize();
+    stepAndDraw();
+    if (running) loop();
+  }
+
   renderProfile();
   renderNow();
   renderCategoryFilters();
@@ -434,4 +655,5 @@
   syncThemeButton();
   bindEvents();
   handleInitialHash();
+  initTechBackground();
 })();

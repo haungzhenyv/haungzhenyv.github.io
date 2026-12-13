@@ -14,15 +14,22 @@
     (function () {
       try {
         var saved = localStorage.getItem("hzy_theme");
-        if (saved === "dark" || (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        if (saved === "light") {
+          document.documentElement.removeAttribute("data-theme");
+        } else {
           document.documentElement.setAttribute("data-theme", "dark");
         }
-      } catch (e) {}
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
     })();
   </script>
 </head>
 <body>
-  <div class="paper-grain" aria-hidden="true"></div>
+  <div class="tech-aurora" aria-hidden="true"></div>
+  <div class="tech-grid" aria-hidden="true"></div>
+  <div class="tech-scanline" aria-hidden="true"></div>
+  <canvas id="tech-bg-canvas" class="tech-canvas" aria-hidden="true"></canvas>
 
   <!-- 顶部杂志刊头导航 -->
   <header class="masthead" id="top">
@@ -50,9 +57,9 @@
           <kbd>⌘K</kbd>
         </button>
 
-        <button class="icon-btn" id="theme-toggle-btn" type="button" aria-label="切换日光纸感与深夜台灯模式">
+        <button class="icon-btn" id="theme-toggle-btn" type="button" aria-label="切换日光蓝图与深空科技模式">
           <span class="theme-icon" id="theme-icon" aria-hidden="true">☀</span>
-          <span class="btn-label" id="theme-label">深夜台灯</span>
+          <span class="btn-label" id="theme-label">日光蓝图</span>
         </button>
       </div>
     </div>

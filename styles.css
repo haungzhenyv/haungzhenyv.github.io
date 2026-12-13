@@ -3,22 +3,28 @@
    ========================================================================== */
 
 :root {
-  /* 暖纸感日间调色板 */
-  --bg-canvas: #F7F3EB;
-  --bg-card: #FCF9F2;
-  --bg-subtle: #EFE9DC;
-  --bg-pill: #E8E0D0;
-  --text-primary: #241E1A;
-  --text-secondary: #5C5248;
-  --text-muted: #8A7D70;
-  --border-hairline: #E0D7C6;
-  --border-strong: #C9BDAA;
+  /* 日光工程蓝图调色板 */
+  --bg-canvas: #F3F5F8;
+  --bg-card: rgba(252, 251, 248, 0.78);
+  --bg-subtle: rgba(235, 240, 247, 0.76);
+  --bg-pill: #E2E8F0;
+  --text-primary: #18202C;
+  --text-secondary: #475569;
+  --text-muted: #768499;
+  --border-hairline: rgba(100, 128, 168, 0.22);
+  --border-strong: rgba(2, 132, 199, 0.36);
   --accent-terracotta: #B84A2E;
-  --accent-terracotta-soft: rgba(184, 74, 46, 0.1);
-  --accent-sage: #4F6D5A;
-  --accent-sage-soft: rgba(79, 109, 90, 0.12);
-  --shadow-card: 0 6px 24px rgba(36, 30, 26, 0.05);
-  --shadow-hover: 0 12px 32px rgba(36, 30, 26, 0.09);
+  --accent-terracotta-soft: rgba(184, 74, 46, 0.11);
+  --accent-cyan: #0284C7;
+  --accent-cyan-soft: rgba(2, 132, 199, 0.12);
+  --accent-indigo: #4F46E5;
+  --accent-sage: #2E7D6B;
+  --accent-sage-soft: rgba(46, 125, 107, 0.12);
+  --grid-line: rgba(2, 132, 199, 0.08);
+  --grid-sub: rgba(100, 116, 139, 0.05);
+  --scan-glow: rgba(2, 132, 199, 0.14);
+  --shadow-card: 0 8px 28px rgba(15, 23, 42, 0.06);
+  --shadow-hover: 0 14px 36px rgba(2, 132, 199, 0.14);
 
   --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", Georgia, serif;
   --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -31,22 +37,28 @@
 }
 
 [data-theme="dark"] {
-  /* 深夜台灯护眼暗色模式 */
-  --bg-canvas: #171412;
-  --bg-card: #211C19;
-  --bg-subtle: #2A2420;
-  --bg-pill: #322B26;
-  --text-primary: #EFE8DC;
-  --text-secondary: #BEB3A4;
-  --text-muted: #8C8072;
-  --border-hairline: #362E28;
-  --border-strong: #4A3F37;
+  /* 深空黑曜石高科蓝青调色板 */
+  --bg-canvas: #090D16;
+  --bg-card: rgba(16, 23, 38, 0.72);
+  --bg-subtle: rgba(24, 34, 54, 0.72);
+  --bg-pill: rgba(30, 41, 59, 0.85);
+  --text-primary: #EEF4FF;
+  --text-secondary: #A9B8D0;
+  --text-muted: #6E809B;
+  --border-hairline: rgba(125, 170, 220, 0.16);
+  --border-strong: rgba(56, 189, 248, 0.35);
   --accent-terracotta: #E07253;
-  --accent-terracotta-soft: rgba(224, 114, 83, 0.14);
-  --accent-sage: #7BA68A;
-  --accent-sage-soft: rgba(123, 166, 138, 0.15);
-  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.28);
-  --shadow-hover: 0 14px 36px rgba(0, 0, 0, 0.42);
+  --accent-terracotta-soft: rgba(224, 114, 83, 0.15);
+  --accent-cyan: #38BDF8;
+  --accent-cyan-soft: rgba(56, 189, 248, 0.14);
+  --accent-indigo: #818CF8;
+  --accent-sage: #34D399;
+  --accent-sage-soft: rgba(52, 211, 153, 0.14);
+  --grid-line: rgba(56, 189, 248, 0.09);
+  --grid-sub: rgba(129, 140, 248, 0.05);
+  --scan-glow: rgba(56, 189, 248, 0.22);
+  --shadow-card: 0 10px 32px rgba(0, 0, 0, 0.42);
+  --shadow-hover: 0 14px 40px rgba(56, 189, 248, 0.18);
 }
 
 *,
@@ -69,19 +81,80 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* 极细腻的档案纸张肌理 */
-.paper-grain {
+/* 高科技四层动态背景：极光流体 + 精密坐标网格 + 微弱扫光线 + 交互神经网络 Canvas */
+.tech-aurora {
   position: fixed;
   inset: 0;
-  pointer-events: none;
   z-index: 0;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+  background:
+    radial-gradient(42% 48% at 18% 22%, rgba(56, 189, 248, 0.18), transparent 64%),
+    radial-gradient(46% 52% at 84% 18%, rgba(129, 140, 248, 0.16), transparent 66%),
+    radial-gradient(48% 52% at 62% 85%, rgba(224, 114, 83, 0.11), transparent 65%);
+  background-size: 170% 170%;
+  animation: auroraDrift 24s ease-in-out infinite;
+}
+
+:root:not([data-theme="dark"]) .tech-aurora {
+  background:
+    radial-gradient(42% 48% at 18% 22%, rgba(2, 132, 199, 0.12), transparent 64%),
+    radial-gradient(46% 52% at 84% 18%, rgba(79, 70, 229, 0.10), transparent 66%),
+    radial-gradient(48% 52% at 62% 85%, rgba(184, 74, 46, 0.08), transparent 65%);
+  background-size: 170% 170%;
+}
+
+@keyframes auroraDrift {
+  0%, 100% { background-position: 0% 0%, 100% 0%, 50% 100%; }
+  50%      { background-position: 35% 25%, 65% 30%, 40% 70%; }
+}
+
+.tech-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to right, var(--grid-sub) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-sub) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  mask-image: radial-gradient(ellipse 90% 82% at 50% 42%, #000 45%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 82% at 50% 42%, #000 45%, transparent 100%);
+}
+
+.tech-scanline {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: -120px;
+  height: 120px;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--scan-glow) 50%, transparent);
+  opacity: 0.38;
+  animation: scanSweep 14s linear infinite;
+}
+
+@keyframes scanSweep {
+  0%   { transform: translateY(-10vh); opacity: 0; }
+  10%  { opacity: 0.36; }
+  90%  { opacity: 0.36; }
+  100% { transform: translateY(115vh); opacity: 0; }
+}
+
+.tech-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .container {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   width: min(1100px, calc(100% - 32px));
   margin-inline: auto;
 }
@@ -235,10 +308,18 @@ body {
 .hero-card,
 .now-card {
   background-color: var(--bg-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
   padding: 28px;
   box-shadow: var(--shadow-card);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hero-card:hover,
+.now-card:hover {
+  border-color: var(--border-strong);
 }
 
 .hero-top {
@@ -494,6 +575,8 @@ body {
   flex-direction: column;
   justify-content: space-between;
   background-color: var(--bg-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   padding: 22px 24px;
@@ -512,6 +595,7 @@ body {
 .post-card.featured {
   grid-column: span 2;
   background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-subtle) 100%);
+  border-color: var(--border-strong);
 }
 
 .post-meta-row {
@@ -574,16 +658,19 @@ body {
   flex-direction: column;
   justify-content: space-between;
   background-color: var(--bg-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   padding: 22px;
   box-shadow: var(--shadow-card);
-  transition: transform 0.22s ease, border-color 0.22s ease;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
 .project-card:hover {
   transform: translateY(-2px);
   border-color: var(--border-strong);
+  box-shadow: var(--shadow-hover);
 }
 
 .project-badge {
@@ -655,11 +742,20 @@ body {
 .shelf-card {
   position: relative;
   background-color: var(--bg-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md);
   padding: 18px 18px 18px 22px;
   box-shadow: var(--shadow-card);
   overflow: hidden;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.shelf-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-hover);
 }
 
 .shelf-spine {
@@ -698,8 +794,12 @@ body {
 
 /* Footer 版权页 */
 .colophon {
+  position: relative;
+  z-index: 2;
   border-top: 1px solid var(--border-hairline);
   background-color: var(--bg-subtle);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   padding: 32px 0;
 }
 
@@ -1023,6 +1123,10 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .tech-aurora,
+  .tech-scanline {
+    animation: none !important;
   }
   *,
   *::before,
