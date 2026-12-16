@@ -368,24 +368,37 @@
 
     els.searchResults.innerHTML = "";
     if (!matches.length) {
-      els.searchResults.innerHTML = '<div class="search-empty">没有找到匹配的内容，换个词试试？</div>';
-      return;
+      els.searchResults.innerHTML = '<div class="search-empty">本站内未匹配到内容，试试下面的全网公开资源聚合检索：</div>';
+    } else {
+      matches.forEach((m) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "search-result-item";
+        btn.innerHTML = `
+          <div>
+            <div class="search-result-title">${escapeHtml(m.title)}</div>
+            <div class="search-result-sub">${escapeHtml(m.sub)}</div>
+          </div>
+          <span class="tag-badge">${escapeHtml(m.type)}</span>
+        `;
+        btn.addEventListener("click", m.action);
+        els.searchResults.appendChild(btn);
+      });
     }
 
-    matches.forEach((m) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "search-result-item";
-      btn.innerHTML = `
-        <div>
-          <div class="search-result-title">${escapeHtml(m.title)}</div>
-          <div class="search-result-sub">${escapeHtml(m.sub)}</div>
-        </div>
-        <span class="tag-badge">${escapeHtml(m.type)}</span>
-      `;
-      btn.addEventListener("click", m.action);
-      els.searchResults.appendChild(btn);
-    });
+    if (q) {
+      const jumpBtn = document.createElement("button");
+      jumpBtn.type = "button";
+      jumpBtn.className = "omni-modal-jump";
+      jumpBtn.textContent = `在全网公开资源聚合引擎中检索 「${query.trim()}」 →`;
+      jumpBtn.addEventListener("click", () => {
+        closeSearch();
+        if (window.__runOmniSearch) {
+          window.__runOmniSearch(query.trim());
+        }
+      });
+      els.searchResults.appendChild(jumpBtn);
+    }
   }
 
   function syncThemeButton() {
@@ -717,6 +730,480 @@
     if (running) loop();
   }
 
+  function initOmniSearch() {
+    const form = document.getElementById("omni-form");
+    const input = document.getElementById("omni-input");
+    const clearBtn = document.getElementById("omni-clear-btn");
+    const quickChips = document.getElementById("omni-quick-chips");
+    const historyRow = document.getElementById("omni-history-row");
+    const tabsEl = document.getElementById("omni-source-tabs");
+    const statusEl = document.getElementById("omni-status");
+    const resultsEl = document.getElementById("omni-results");
+    const launchersEl = document.getElementById("omni-launchers");
+    const launchHint = document.getElementById("omni-launch-hint");
+
+    if (!form || !input || !resultsEl || !launchersEl) return;
+
+    const SOURCE_META = [
+      { key: "all", label: "全部结果" },
+      { key: "openalex", label: "学术论文" },
+      { key: "github", label: "开源代码" },
+      { key: "wiki", label: "公开百科" },
+      { key: "archive", label: "数字档案" },
+      { key: "openlibrary", label: "公开图书" },
+      { key: "local", label: "本站内容" }
+    ];
+
+    const ENGINE_GROUPS = [
+      {
+        title: "综合全网",
+        engines: [
+          { name: "Bing 必应", home: "https://cn.bing.com/", build: (q) => `https://cn.bing.com/search?q=${encodeURIComponent(q)}` },
+          { name: "Google", home: "https://www.google.com/", build: (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}` },
+          { name: "百度", home: "https://www.baidu.com/", build: (q) => `https://www.baidu.com/s?wd=${encodeURIComponent(q)}` },
+          { name: "DuckDuckGo", home: "https://duckduckgo.com/", build: (q) => `https://duckduckgo.com/?q=${encodeURIComponent(q)}` }
+        ]
+      },
+      {
+        title: "学术文献",
+        engines: [
+          { name: "Google Scholar", home: "https://scholar.google.com/", build: (q) => `https://scholar.google.com/scholar?q=${encodeURIComponent(q)}` },
+          { name: "PubMed", home: "https://pubmed.ncbi.nlm.nih.gov/", build: (q) => `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(q)}` },
+          { name: "arXiv", home: "https://arxiv.org/", build: (q) => `https://arxiv.org/search/?query=${encodeURIComponent(q)}&searchtype=all` },
+          { name: "CNKI 知网", home: "https://www.cnki.net/", build: (q) => `https://kns.cnki.net/kns8s/defaultresult/index?kw=${encodeURIComponent(q)}` }
+        ]
+      },
+      {
+        title: "代码与 AI",
+        engines: [
+          { name: "GitHub", home: "https://github.com/search", build: (q) => `https://github.com/search?q=${encodeURIComponent(q)}` },
+          { name: "Hugging Face", home: "https://huggingface.co/", build: (q) => `https://huggingface.co/search/full-text?q=${encodeURIComponent(q)}` },
+          { name: "Kaggle", home: "https://www.kaggle.com/", build: (q) => `https://www.kaggle.com/search?q=${encodeURIComponent(q)}` },
+          { name: "Semantic Scholar", home: "https://www.semanticscholar.org/", build: (q) => `https://www.semanticscholar.org/search?q=${encodeURIComponent(q)}` }
+        ]
+      },
+      {
+        title: "书影音与图库",
+        engines: [
+          { name: "Internet Archive", home: "https://archive.org/", build: (q) => `https://archive.org/search?query=${encodeURIComponent(q)}` },
+          { name: "B站公开课", home: "https://www.bilibili.com/", build: (q) => `https://search.bilibili.com/all?keyword=${encodeURIComponent(q)}` },
+          { name: "知乎", home: "https://www.zhihu.com/", build: (q) => `https://www.zhihu.com/search?type=content&q=${encodeURIComponent(q)}` },
+          { name: "Wikimedia 图库", home: "https://commons.wikimedia.org/", build: (q) => `https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(q)}` }
+        ]
+      }
+    ];
+
+    const HISTORY_KEY = "hzy_omni_history";
+    let currentTab = "all";
+    let lastItems = [];
+    let activeSearchSeq = 0;
+
+    function getHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function pushHistory(q) {
+      const clean = q.trim();
+      if (!clean) return;
+      const next = [clean, ...getHistory().filter((item) => item !== clean)].slice(0, 6);
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+      } catch (e) {}
+      renderHistory();
+    }
+
+    function renderHistory() {
+      if (!historyRow) return;
+      const list = getHistory();
+      if (!list.length) {
+        historyRow.classList.add("hidden");
+        historyRow.innerHTML = "";
+        return;
+      }
+      historyRow.classList.remove("hidden");
+      historyRow.innerHTML = '<span class="mono-label">最近：</span>';
+      list.forEach((term) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "omni-chip";
+        btn.textContent = term;
+        btn.addEventListener("click", () => runSearch(term));
+        historyRow.appendChild(btn);
+      });
+      const clr = document.createElement("button");
+      clr.type = "button";
+      clr.className = "omni-history-clear";
+      clr.textContent = "清空";
+      clr.addEventListener("click", () => {
+        try {
+          localStorage.removeItem(HISTORY_KEY);
+        } catch (e) {}
+        renderHistory();
+      });
+      historyRow.appendChild(clr);
+    }
+
+    function renderLaunchers() {
+      launchersEl.innerHTML = "";
+      ENGINE_GROUPS.forEach((grp) => {
+        const box = document.createElement("div");
+        box.className = "launcher-group";
+
+        const head = document.createElement("div");
+        head.className = "launcher-group-head";
+        head.innerHTML = `<span class="launcher-group-title">${escapeHtml(grp.title)}</span>`;
+
+        const openAllBtn = document.createElement("button");
+        openAllBtn.type = "button";
+        openAllBtn.className = "launcher-open-all";
+        openAllBtn.textContent = "一键全开 ↗";
+        openAllBtn.addEventListener("click", () => {
+          const q = input.value.trim();
+          grp.engines.forEach((eng) => {
+            window.open(q ? eng.build(q) : eng.home, "_blank", "noopener,noreferrer");
+          });
+        });
+        head.appendChild(openAllBtn);
+
+        const list = document.createElement("div");
+        list.className = "launcher-btn-list";
+        grp.engines.forEach((eng) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "launcher-btn";
+          btn.textContent = eng.name;
+          btn.addEventListener("click", () => {
+            const q = input.value.trim();
+            window.open(q ? eng.build(q) : eng.home, "_blank", "noopener,noreferrer");
+          });
+          list.appendChild(btn);
+        });
+
+        box.appendChild(head);
+        box.appendChild(list);
+        launchersEl.appendChild(box);
+      });
+    }
+
+    function stripTags(html) {
+      return String(html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    async function fetchJsonTimeout(url, ms = 8500) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function searchOpenAlex(q) {
+      const json = await fetchJsonTimeout(`https://api.openalex.org/works?search=${encodeURIComponent(q)}&per-page=6`);
+      const works = Array.isArray(json.results) ? json.results : [];
+      return works.map((w) => {
+        const authors = (w.authorships || []).slice(0, 3).map((a) => a.author && a.author.display_name).filter(Boolean).join(", ");
+        const venue = w.primary_location && w.primary_location.source ? w.primary_location.source.display_name : "";
+        const link = (w.open_access && w.open_access.oa_url) || w.doi || w.id;
+        return {
+          source: "openalex",
+          badge: "OpenAlex 论文",
+          badgeClass: "src-openalex",
+          title: w.display_name || "Untitled Paper",
+          url: link,
+          oaUrl: w.open_access && w.open_access.is_oa ? w.open_access.oa_url : "",
+          snippet: [authors || "Unknown authors", venue].filter(Boolean).join(" · "),
+          meta: [w.publication_year ? `${w.publication_year}` : "", typeof w.cited_by_count === "number" ? `被引 ${w.cited_by_count}` : ""].filter(Boolean)
+        };
+      });
+    }
+
+    async function searchGitHub(q) {
+      const json = await fetchJsonTimeout(`https://api.github.com/search/repositories?q=${encodeURIComponent(q)}&sort=stars&per_page=6`);
+      const repos = Array.isArray(json.items) ? json.items : [];
+      return repos.map((r) => ({
+        source: "github",
+        badge: "GitHub 开源",
+        badgeClass: "src-github",
+        title: r.full_name,
+        url: r.html_url,
+        snippet: r.description || "No repository description provided.",
+        meta: [`★ ${Number(r.stargazers_count || 0).toLocaleString()}`, r.language || "Code"]
+      }));
+    }
+
+    async function searchWikipedia(q) {
+      const isZh = /[\u4e00-\u9fff]/.test(q);
+      const lang = isZh ? "zh" : "en";
+      const url = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=5&format=json&origin=*`;
+      const json = await fetchJsonTimeout(url);
+      const items = (json.query && json.query.search) || [];
+      return items.map((it) => ({
+        source: "wiki",
+        badge: isZh ? "中文维基百科" : "Wikipedia",
+        badgeClass: "src-wiki",
+        title: it.title,
+        url: `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(it.title.replace(/ /g, "_"))}`,
+        snippet: stripTags(it.snippet),
+        meta: [`词条百科`, `${it.wordcount || 0} 词`]
+      }));
+    }
+
+    async function searchArchive(q) {
+      const url = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl[]=identifier,title,creator,mediatype,year,downloads&rows=6&output=json`;
+      const json = await fetchJsonTimeout(url);
+      const docs = (json.response && json.response.docs) || [];
+      return docs.map((d) => ({
+        source: "archive",
+        badge: "Internet Archive",
+        badgeClass: "src-archive",
+        title: Array.isArray(d.title) ? d.title[0] : (d.title || d.identifier),
+        url: `https://archive.org/details/${encodeURIComponent(d.identifier)}`,
+        snippet: d.creator ? `作者/上传者：${Array.isArray(d.creator) ? d.creator[0] : d.creator}` : "Internet Archive 公共数字馆藏档案",
+        meta: [d.mediatype || "archive", d.year ? `${d.year}` : "", d.downloads ? `下载 ${d.downloads}` : ""].filter(Boolean)
+      }));
+    }
+
+    async function searchOpenLibrary(q) {
+      const json = await fetchJsonTimeout(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=6`);
+      const docs = Array.isArray(json.docs) ? json.docs : [];
+      return docs.map((b) => ({
+        source: "openlibrary",
+        badge: "Open Library 图书",
+        badgeClass: "src-openlibrary",
+        title: b.title || "Untitled Book",
+        url: `https://openlibrary.org${b.key || ""}`,
+        snippet: (b.author_name && b.author_name.length ? `作者：${b.author_name.slice(0, 2).join(", ")}` : "公开图书目录") + (b.publisher && b.publisher[0] ? ` · ${b.publisher[0]}` : ""),
+        meta: [b.first_publish_year ? `初版 ${b.first_publish_year}` : "", b.edition_count ? `${b.edition_count} 个版本` : ""].filter(Boolean)
+      }));
+    }
+
+    function searchLocal(q) {
+      const lower = q.trim().toLowerCase();
+      const out = [];
+      data.posts.forEach((p) => {
+        if (`${p.title} ${p.excerpt} ${p.category} ${p.content}`.toLowerCase().includes(lower)) {
+          out.push({
+            source: "local",
+            badge: "本站随笔",
+            badgeClass: "src-local",
+            title: p.title,
+            localPostId: p.id,
+            snippet: p.excerpt,
+            meta: [p.date, p.category]
+          });
+        }
+      });
+      data.projects.forEach((proj) => {
+        if (`${proj.title} ${proj.summary} ${proj.tags.join(" ")}`.toLowerCase().includes(lower)) {
+          out.push({
+            source: "local",
+            badge: "本站折腾",
+            badgeClass: "src-local",
+            title: proj.title,
+            url: proj.url,
+            snippet: proj.summary,
+            meta: proj.tags.slice(0, 3)
+          });
+        }
+      });
+      data.shelf.forEach((s) => {
+        if (`${s.title} ${s.creator} ${s.note} ${s.type}`.toLowerCase().includes(lower)) {
+          out.push({
+            source: "local",
+            badge: `书影音 · ${s.type}`,
+            badgeClass: "src-local",
+            title: s.title,
+            url: "#shelf",
+            snippet: `${s.creator} — ${s.note}`,
+            meta: [s.type]
+          });
+        }
+      });
+      return out;
+    }
+
+    function renderTabs() {
+      tabsEl.classList.remove("hidden");
+      tabsEl.innerHTML = "";
+      SOURCE_META.forEach((src) => {
+        const count = src.key === "all" ? lastItems.length : lastItems.filter((it) => it.source === src.key).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `omni-tab${currentTab === src.key ? " active" : ""}`;
+        btn.innerHTML = `<span>${escapeHtml(src.label)}</span><span class="omni-tab-count">${count}</span>`;
+        btn.addEventListener("click", () => {
+          currentTab = src.key;
+          renderTabs();
+          renderResults();
+        });
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function renderResults() {
+      resultsEl.classList.remove("hidden");
+      const visible = currentTab === "all" ? lastItems : lastItems.filter((it) => it.source === currentTab);
+      resultsEl.innerHTML = "";
+
+      if (!visible.length) {
+        resultsEl.innerHTML = '<div class="search-empty" style="grid-column: 1 / -1;">当前分类下暂无直出结果，可以切换其他来源标签或点击下方 16 大引擎直达。</div>';
+        return;
+      }
+
+      visible.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "omni-result-card";
+
+        const titleControl = item.localPostId
+          ? `<button type="button" data-local-post="${escapeHtml(item.localPostId)}">${escapeHtml(item.title)}</button>`
+          : item.url && item.url.startsWith("#")
+            ? `<a href="${escapeHtml(item.url)}">${escapeHtml(item.title)}</a>`
+            : `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)} ↗</a>`;
+
+        const oaHtml = item.oaUrl
+          ? `<a class="oa-pill" href="${escapeHtml(item.oaUrl)}" target="_blank" rel="noopener noreferrer">OA 全文</a>`
+          : "";
+
+        const metaHtml = (item.meta || []).map((m) => `<span>${escapeHtml(m)}</span>`).join(" · ");
+
+        card.innerHTML = `
+          <div>
+            <div class="omni-result-top">
+              <span class="source-badge ${escapeHtml(item.badgeClass)}">${escapeHtml(item.badge)}</span>
+              ${oaHtml}
+            </div>
+            <h3 class="omni-result-title">${titleControl}</h3>
+            <p class="omni-result-snippet">${escapeHtml(item.snippet)}</p>
+          </div>
+          <div class="omni-result-foot">${metaHtml}</div>
+        `;
+
+        const localBtn = card.querySelector("[data-local-post]");
+        if (localBtn) {
+          localBtn.addEventListener("click", () => openPost(item.localPostId));
+        }
+        resultsEl.appendChild(card);
+      });
+    }
+
+    async function runSearch(rawQuery) {
+      const q = rawQuery.trim();
+      if (!q) {
+        showToast("先输入你想查的关键词吧");
+        input.focus();
+        return;
+      }
+
+      const seq = ++activeSearchSeq;
+      input.value = q;
+      clearBtn.classList.remove("hidden");
+      launchHint.textContent = `当前关键词：「${q}」，点击任意引擎立即带词打开`;
+      pushHistory(q);
+
+      const t0 = performance.now();
+      currentTab = "all";
+      lastItems = [];
+
+      statusEl.classList.remove("hidden");
+      statusEl.textContent = `正在并发检索「${q}」：OpenAlex · GitHub · Wikipedia · Internet Archive · Open Library · 本站…`;
+
+      tabsEl.classList.add("hidden");
+      resultsEl.classList.remove("hidden");
+      resultsEl.innerHTML = Array.from({ length: 4 }, () => '<div class="omni-skeleton"></div>').join("");
+
+      const omniEl = document.getElementById("omni-search");
+      if (omniEl) {
+        omniEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      const tasks = [
+        { name: "学术论文", fn: () => searchOpenAlex(q) },
+        { name: "开源代码", fn: () => searchGitHub(q) },
+        { name: "公开百科", fn: () => searchWikipedia(q) },
+        { name: "数字档案", fn: () => searchArchive(q) },
+        { name: "公开图书", fn: () => searchOpenLibrary(q) },
+        { name: "本站内容", fn: () => Promise.resolve(searchLocal(q)) }
+      ];
+
+      const settled = await Promise.allSettled(tasks.map((t) => t.fn()));
+      if (seq !== activeSearchSeq) return;
+
+      const failedSources = [];
+      const bucketed = [];
+      settled.forEach((res, idx) => {
+        if (res.status === "fulfilled" && Array.isArray(res.value)) {
+          bucketed.push(res.value);
+        } else {
+          bucketed.push([]);
+          failedSources.push(tasks[idx].name);
+        }
+      });
+
+      // 交错混排，让“全部结果”同时呈现不同领域的公开资源
+      const mixed = [];
+      const maxLen = Math.max(0, ...bucketed.map((b) => b.length));
+      for (let i = 0; i < maxLen; i++) {
+        for (let b = 0; b < bucketed.length; b++) {
+          if (bucketed[b][i]) mixed.push(bucketed[b][i]);
+        }
+      }
+
+      lastItems = mixed;
+      const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+      const warnText = failedSources.length ? `（部分海外节点受网络限制未响应：${failedSources.join(" / ")}，可用下方引擎直达）` : "";
+      statusEl.textContent = `「${q}」已聚合 ${lastItems.length} 条站内直出公开资源（耗时 ${elapsed}s）${warnText}`;
+
+      renderTabs();
+      renderResults();
+    }
+
+    window.__runOmniSearch = runSearch;
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      runSearch(input.value);
+    });
+
+    input.addEventListener("input", () => {
+      const hasVal = input.value.trim().length > 0;
+      clearBtn.classList.toggle("hidden", !hasVal);
+      launchHint.textContent = hasVal
+        ? `当前关键词：「${input.value.trim()}」，点击任意引擎立即带词打开`
+        : "输入关键词后点击下方引擎，新标签页直接带词出结果";
+    });
+
+    clearBtn.addEventListener("click", () => {
+      activeSearchSeq++;
+      input.value = "";
+      clearBtn.classList.add("hidden");
+      tabsEl.classList.add("hidden");
+      statusEl.classList.add("hidden");
+      resultsEl.classList.add("hidden");
+      resultsEl.innerHTML = "";
+      launchHint.textContent = "输入关键词后点击下方引擎，新标签页直接带词出结果";
+      input.focus();
+    });
+
+    if (quickChips) {
+      quickChips.querySelectorAll("[data-q]").forEach((btn) => {
+        btn.addEventListener("click", () => runSearch(btn.getAttribute("data-q") || ""));
+      });
+    }
+
+    renderHistory();
+    renderLaunchers();
+  }
+
   renderProfile();
   renderNow();
   renderCategoryFilters();
@@ -729,4 +1216,5 @@
   bindEvents();
   handleInitialHash();
   initTechBackground();
+  initOmniSearch();
 })();

@@ -41,6 +41,7 @@
 
       <nav class="nav-links" aria-label="主导航">
         <a href="#top">客厅</a>
+        <a href="#omni-search">全网搜索</a>
         <a href="#journal">随笔</a>
         <a href="#projects">折腾</a>
         <a href="#gallery">灵感画廊</a>
@@ -120,6 +121,60 @@
           </div>
           <ul class="now-list" id="now-list"></ul>
         </aside>
+      </div>
+    </section>
+
+    <!-- 全网公开资源聚合搜索引擎 -->
+    <section class="section-block omni-section" id="omni-search" aria-labelledby="omni-heading">
+      <div class="section-header">
+        <div>
+          <span class="mono-label accent-cyan-text">00 / OMNI-SEARCH ENGINE</span>
+          <h2 id="omni-heading">全网公开资源聚合引擎</h2>
+        </div>
+        <span class="omni-badge-pill mono-label">6 源站内直出 · 16 引擎一键直达</span>
+      </div>
+
+      <div class="omni-deck">
+        <form class="omni-search-bar" id="omni-form">
+          <svg class="omni-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="omni-input"
+            type="search"
+            placeholder="输入任意中英文关键词，并发检索全球学术论文、开源代码、百科、数字档案与公开图书…"
+            autocomplete="off"
+          />
+          <button class="omni-clear-btn hidden" id="omni-clear-btn" type="button" aria-label="清空输入">✕</button>
+          <button class="btn-primary omni-submit-btn" id="omni-submit-btn" type="submit">全网聚合检索</button>
+        </form>
+
+        <div class="omni-meta-bars">
+          <div class="omni-chips" id="omni-quick-chips" aria-label="热门示例词">
+            <span class="mono-label">试试：</span>
+            <button class="omni-chip" type="button" data-q="Transformer">Transformer</button>
+            <button class="omni-chip" type="button" data-q="Python">Python</button>
+            <button class="omni-chip" type="button" data-q="量子计算">量子计算</button>
+            <button class="omni-chip" type="button" data-q="Deep Learning">Deep Learning</button>
+            <button class="omni-chip" type="button" data-q="Design">Design</button>
+          </div>
+          <div class="omni-history-row hidden" id="omni-history-row"></div>
+        </div>
+
+        <div class="omni-tabs hidden" id="omni-source-tabs" role="tablist" aria-label="检索来源筛选"></div>
+
+        <div class="omni-status hidden" id="omni-status" role="status" aria-live="polite"></div>
+
+        <div class="omni-results-grid hidden" id="omni-results"></div>
+
+        <div class="omni-launchers-wrap">
+          <div class="omni-launchers-head">
+            <span class="mono-label">FEDERATED LAUNCHPAD · 16 大公开引擎一键带词直达</span>
+            <span class="mono-label muted" id="omni-launch-hint">输入关键词后点击下方引擎，新标签页直接带词出结果</span>
+          </div>
+          <div class="omni-launchers-grid" id="omni-launchers"></div>
+        </div>
       </div>
     </section>
 
