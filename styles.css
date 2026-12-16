@@ -593,6 +593,19 @@ body {
   padding: 9px 20px;
 }
 
+.omni-yandex-btn {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  border-color: var(--accent-terracotta);
+  color: var(--accent-terracotta);
+}
+
+.omni-yandex-btn:hover {
+  background-color: var(--accent-terracotta-soft);
+}
+
 .omni-meta-bars {
   display: flex;
   justify-content: space-between;
@@ -1684,6 +1697,7 @@ body {
     border-radius: var(--radius-md);
     padding: 10px 12px;
   }
+  .omni-yandex-btn,
   .omni-submit-btn {
     width: 100%;
   }

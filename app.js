@@ -734,6 +734,7 @@
     const form = document.getElementById("omni-form");
     const input = document.getElementById("omni-input");
     const clearBtn = document.getElementById("omni-clear-btn");
+    const yandexBtn = document.getElementById("omni-yandex-btn");
     const quickChips = document.getElementById("omni-quick-chips");
     const historyRow = document.getElementById("omni-history-row");
     const tabsEl = document.getElementById("omni-source-tabs");
@@ -758,6 +759,7 @@
       {
         title: "综合全网",
         engines: [
+          { name: "Yandex 俄罗斯", home: "https://yandex.com/", build: (q) => `https://yandex.com/search/?text=${encodeURIComponent(q)}` },
           { name: "Bing 必应", home: "https://cn.bing.com/", build: (q) => `https://cn.bing.com/search?q=${encodeURIComponent(q)}` },
           { name: "Google", home: "https://www.google.com/", build: (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}` },
           { name: "百度", home: "https://www.baidu.com/", build: (q) => `https://www.baidu.com/s?wd=${encodeURIComponent(q)}` },
@@ -788,7 +790,8 @@
           { name: "Internet Archive", home: "https://archive.org/", build: (q) => `https://archive.org/search?query=${encodeURIComponent(q)}` },
           { name: "B站公开课", home: "https://www.bilibili.com/", build: (q) => `https://search.bilibili.com/all?keyword=${encodeURIComponent(q)}` },
           { name: "知乎", home: "https://www.zhihu.com/", build: (q) => `https://www.zhihu.com/search?type=content&q=${encodeURIComponent(q)}` },
-          { name: "Wikimedia 图库", home: "https://commons.wikimedia.org/", build: (q) => `https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(q)}` }
+          { name: "Wikimedia 图库", home: "https://commons.wikimedia.org/", build: (q) => `https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(q)}` },
+          { name: "Yandex 搜图", home: "https://yandex.com/images/", build: (q) => `https://yandex.com/images/search?text=${encodeURIComponent(q)}` }
         ]
       }
     ];
@@ -1173,6 +1176,15 @@
       e.preventDefault();
       runSearch(input.value);
     });
+
+    if (yandexBtn) {
+      yandexBtn.addEventListener("click", () => {
+        const q = input.value.trim();
+        const url = q ? `https://yandex.com/search/?text=${encodeURIComponent(q)}` : "https://yandex.com/";
+        if (q) pushHistory(q);
+        window.open(url, "_blank", "noopener,noreferrer");
+      });
+    }
 
     input.addEventListener("input", () => {
       const hasVal = input.value.trim().length > 0;
