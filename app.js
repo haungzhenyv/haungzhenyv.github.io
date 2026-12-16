@@ -740,6 +740,8 @@
     const tabsEl = document.getElementById("omni-source-tabs");
     const statusEl = document.getElementById("omni-status");
     const resultsEl = document.getElementById("omni-results");
+    const pinnedBar = document.getElementById("omni-pinned-bar");
+    const groupFiltersEl = document.getElementById("omni-group-filters");
     const launchersEl = document.getElementById("omni-launchers");
     const launchHint = document.getElementById("omni-launch-hint");
 
@@ -747,12 +749,25 @@
 
     const SOURCE_META = [
       { key: "all", label: "全部结果" },
-      { key: "openalex", label: "学术论文" },
-      { key: "github", label: "开源代码" },
+      { key: "openalex", label: "OpenAlex 论文" },
+      { key: "epmc", label: "Europe PMC" },
+      { key: "github", label: "GitHub 开源" },
+      { key: "hf", label: "Hugging Face" },
       { key: "wiki", label: "公开百科" },
       { key: "archive", label: "数字档案" },
       { key: "openlibrary", label: "公开图书" },
       { key: "local", label: "本站内容" }
+    ];
+
+    const PINNED_ENGINES = [
+      { name: "Yandex", home: "https://yandex.com/", build: (q) => `https://yandex.com/search/?text=${encodeURIComponent(q)}` },
+      { name: "Google", home: "https://www.google.com/", build: (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}` },
+      { name: "Bing 必应", home: "https://cn.bing.com/", build: (q) => `https://cn.bing.com/search?q=${encodeURIComponent(q)}` },
+      { name: "Perplexity", home: "https://www.perplexity.ai/", build: (q) => `https://www.perplexity.ai/search?q=${encodeURIComponent(q)}` },
+      { name: "秘塔 AI", home: "https://metaso.cn/", build: (q) => `https://metaso.cn/?q=${encodeURIComponent(q)}` },
+      { name: "Scholar", home: "https://scholar.google.com/", build: (q) => `https://scholar.google.com/scholar?q=${encodeURIComponent(q)}` },
+      { name: "GitHub", home: "https://github.com/search", build: (q) => `https://github.com/search?q=${encodeURIComponent(q)}` },
+      { name: "B站", home: "https://www.bilibili.com/", build: (q) => `https://search.bilibili.com/all?keyword=${encodeURIComponent(q)}` }
     ];
 
     const ENGINE_GROUPS = [
@@ -760,44 +775,111 @@
         title: "综合全网",
         engines: [
           { name: "Yandex 俄罗斯", home: "https://yandex.com/", build: (q) => `https://yandex.com/search/?text=${encodeURIComponent(q)}` },
-          { name: "Bing 必应", home: "https://cn.bing.com/", build: (q) => `https://cn.bing.com/search?q=${encodeURIComponent(q)}` },
           { name: "Google", home: "https://www.google.com/", build: (q) => `https://www.google.com/search?q=${encodeURIComponent(q)}` },
+          { name: "Bing 必应", home: "https://cn.bing.com/", build: (q) => `https://cn.bing.com/search?q=${encodeURIComponent(q)}` },
           { name: "百度", home: "https://www.baidu.com/", build: (q) => `https://www.baidu.com/s?wd=${encodeURIComponent(q)}` },
-          { name: "DuckDuckGo", home: "https://duckduckgo.com/", build: (q) => `https://duckduckgo.com/?q=${encodeURIComponent(q)}` }
+          { name: "DuckDuckGo", home: "https://duckduckgo.com/", build: (q) => `https://duckduckgo.com/?q=${encodeURIComponent(q)}` },
+          { name: "Brave Search", home: "https://search.brave.com/", build: (q) => `https://search.brave.com/search?q=${encodeURIComponent(q)}` },
+          { name: "Startpage", home: "https://www.startpage.com/", build: (q) => `https://www.startpage.com/sp/search?query=${encodeURIComponent(q)}` },
+          { name: "搜狗", home: "https://www.sogou.com/", build: (q) => `https://www.sogou.com/web?query=${encodeURIComponent(q)}` }
         ]
       },
       {
-        title: "学术文献",
+        title: "AI 智能搜索",
+        engines: [
+          { name: "Perplexity", home: "https://www.perplexity.ai/", build: (q) => `https://www.perplexity.ai/search?q=${encodeURIComponent(q)}` },
+          { name: "秘塔 AI 搜索", home: "https://metaso.cn/", build: (q) => `https://metaso.cn/?q=${encodeURIComponent(q)}` },
+          { name: "Felo AI", home: "https://felo.ai/", build: (q) => `https://felo.ai/search?q=${encodeURIComponent(q)}` },
+          { name: "Phind", home: "https://www.phind.com/", build: (q) => `https://www.phind.com/search?q=${encodeURIComponent(q)}` },
+          { name: "You.com", home: "https://you.com/", build: (q) => `https://you.com/search?q=${encodeURIComponent(q)}` },
+          { name: "Consensus 学术AI", home: "https://consensus.app/", build: (q) => `https://consensus.app/results/?q=${encodeURIComponent(q)}` },
+          { name: "Exa AI", home: "https://exa.ai/", build: (q) => `https://exa.ai/search?q=${encodeURIComponent(q)}` },
+          { name: "Kimi", home: "https://kimi.moonshot.cn/", build: (q) => `https://kimi.moonshot.cn/?q=${encodeURIComponent(q)}` }
+        ]
+      },
+      {
+        title: "学术与专利",
         engines: [
           { name: "Google Scholar", home: "https://scholar.google.com/", build: (q) => `https://scholar.google.com/scholar?q=${encodeURIComponent(q)}` },
           { name: "PubMed", home: "https://pubmed.ncbi.nlm.nih.gov/", build: (q) => `https://pubmed.ncbi.nlm.nih.gov/?term=${encodeURIComponent(q)}` },
           { name: "arXiv", home: "https://arxiv.org/", build: (q) => `https://arxiv.org/search/?query=${encodeURIComponent(q)}&searchtype=all` },
-          { name: "CNKI 知网", home: "https://www.cnki.net/", build: (q) => `https://kns.cnki.net/kns8s/defaultresult/index?kw=${encodeURIComponent(q)}` }
+          { name: "CNKI 知网", home: "https://www.cnki.net/", build: (q) => `https://kns.cnki.net/kns8s/defaultresult/index?kw=${encodeURIComponent(q)}` },
+          { name: "Semantic Scholar", home: "https://www.semanticscholar.org/", build: (q) => `https://www.semanticscholar.org/search?q=${encodeURIComponent(q)}` },
+          { name: "Europe PMC", home: "https://europepmc.org/", build: (q) => `https://europepmc.org/search?query=${encodeURIComponent(q)}` },
+          { name: "Google Patents", home: "https://patents.google.com/", build: (q) => `https://patents.google.com/?q=${encodeURIComponent(q)}` },
+          { name: "万方数据", home: "https://www.wanfangdata.com.cn/", build: (q) => `https://s.wanfangdata.com.cn/paper?q=${encodeURIComponent(q)}` }
         ]
       },
       {
-        title: "代码与 AI",
+        title: "开源与代码",
         engines: [
           { name: "GitHub", home: "https://github.com/search", build: (q) => `https://github.com/search?q=${encodeURIComponent(q)}` },
+          { name: "Gitee 码云", home: "https://gitee.com/", build: (q) => `https://so.gitee.com/?q=${encodeURIComponent(q)}` },
           { name: "Hugging Face", home: "https://huggingface.co/", build: (q) => `https://huggingface.co/search/full-text?q=${encodeURIComponent(q)}` },
           { name: "Kaggle", home: "https://www.kaggle.com/", build: (q) => `https://www.kaggle.com/search?q=${encodeURIComponent(q)}` },
-          { name: "Semantic Scholar", home: "https://www.semanticscholar.org/", build: (q) => `https://www.semanticscholar.org/search?q=${encodeURIComponent(q)}` }
+          { name: "Stack Overflow", home: "https://stackoverflow.com/", build: (q) => `https://stackoverflow.com/search?q=${encodeURIComponent(q)}` },
+          { name: "PyPI", home: "https://pypi.org/", build: (q) => `https://pypi.org/search/?q=${encodeURIComponent(q)}` },
+          { name: "npm", home: "https://www.npmjs.com/", build: (q) => `https://www.npmjs.com/search?q=${encodeURIComponent(q)}` },
+          { name: "Papers With Code", home: "https://paperswithcode.com/", build: (q) => `https://paperswithcode.com/search?q=${encodeURIComponent(q)}` }
         ]
       },
       {
-        title: "书影音与图库",
+        title: "书籍与文档",
         engines: [
           { name: "Internet Archive", home: "https://archive.org/", build: (q) => `https://archive.org/search?query=${encodeURIComponent(q)}` },
-          { name: "B站公开课", home: "https://www.bilibili.com/", build: (q) => `https://search.bilibili.com/all?keyword=${encodeURIComponent(q)}` },
+          { name: "Open Library", home: "https://openlibrary.org/", build: (q) => `https://openlibrary.org/search?q=${encodeURIComponent(q)}` },
+          { name: "古登堡 Gutenberg", home: "https://www.gutenberg.org/", build: (q) => `https://www.gutenberg.org/ebooks/search/?query=${encodeURIComponent(q)}` },
+          { name: "DOAB 开放图书", home: "https://www.doabooks.org/", build: (q) => `https://directory.doabooks.org/discover?query=${encodeURIComponent(q)}` },
+          { name: "Google Books", home: "https://books.google.com/", build: (q) => `https://www.google.com/search?tbm=bks&q=${encodeURIComponent(q)}` },
+          { name: "豆瓣读书", home: "https://book.douban.com/", build: (q) => `https://search.douban.com/book/subject_search?search_text=${encodeURIComponent(q)}` },
+          { name: "微信读书", home: "https://weread.qq.com/", build: (q) => `https://weread.qq.com/web/search/books?keyword=${encodeURIComponent(q)}` },
+          { name: "维基文库", home: "https://zh.wikisource.org/", build: (q) => `https://zh.wikisource.org/w/index.php?search=${encodeURIComponent(q)}` }
+        ]
+      },
+      {
+        title: "社区与问答",
+        engines: [
           { name: "知乎", home: "https://www.zhihu.com/", build: (q) => `https://www.zhihu.com/search?type=content&q=${encodeURIComponent(q)}` },
+          { name: "Reddit", home: "https://www.reddit.com/", build: (q) => `https://www.reddit.com/search/?q=${encodeURIComponent(q)}` },
+          { name: "小红书", home: "https://www.xiaohongshu.com/", build: (q) => `https://www.xiaohongshu.com/search_result?keyword=${encodeURIComponent(q)}` },
+          { name: "Hacker News", home: "https://hn.algolia.com/", build: (q) => `https://hn.algolia.com/?q=${encodeURIComponent(q)}` },
+          { name: "V2EX", home: "https://www.v2ex.com/", build: (q) => `https://www.google.com/search?q=site:v2ex.com+${encodeURIComponent(q)}` },
+          { name: "Quora", home: "https://www.quora.com/", build: (q) => `https://www.quora.com/search?q=${encodeURIComponent(q)}` },
+          { name: "微博", home: "https://s.weibo.com/", build: (q) => `https://s.weibo.com/weibo?q=${encodeURIComponent(q)}` },
+          { name: "稀土掘金", home: "https://juejin.cn/", build: (q) => `https://juejin.cn/search?query=${encodeURIComponent(q)}` }
+        ]
+      },
+      {
+        title: "视听与课程",
+        engines: [
+          { name: "B站 Bilibili", home: "https://www.bilibili.com/", build: (q) => `https://search.bilibili.com/all?keyword=${encodeURIComponent(q)}` },
+          { name: "YouTube", home: "https://www.youtube.com/", build: (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}` },
+          { name: "中国大学 MOOC", home: "https://www.icourse163.org/", build: (q) => `https://www.icourse163.org/search.htm?search=${encodeURIComponent(q)}` },
+          { name: "Coursera", home: "https://www.coursera.org/", build: (q) => `https://www.coursera.org/search?query=${encodeURIComponent(q)}` },
+          { name: "MIT 公开课", home: "https://ocw.mit.edu/", build: (q) => `https://ocw.mit.edu/search/?q=${encodeURIComponent(q)}` },
+          { name: "TED", home: "https://www.ted.com/", build: (q) => `https://www.ted.com/search?q=${encodeURIComponent(q)}` },
+          { name: "网易云音乐", home: "https://music.163.com/", build: (q) => `https://music.163.com/#/search/m/?s=${encodeURIComponent(q)}` },
+          { name: "豆瓣电影", home: "https://movie.douban.com/", build: (q) => `https://search.douban.com/movie/subject_search?search_text=${encodeURIComponent(q)}` }
+        ]
+      },
+      {
+        title: "图库与设计",
+        engines: [
+          { name: "Yandex 搜图", home: "https://yandex.com/images/", build: (q) => `https://yandex.com/images/search?text=${encodeURIComponent(q)}` },
+          { name: "Google 搜图", home: "https://images.google.com/", build: (q) => `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(q)}` },
           { name: "Wikimedia 图库", home: "https://commons.wikimedia.org/", build: (q) => `https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(q)}` },
-          { name: "Yandex 搜图", home: "https://yandex.com/images/", build: (q) => `https://yandex.com/images/search?text=${encodeURIComponent(q)}` }
+          { name: "Unsplash", home: "https://unsplash.com/", build: (q) => `https://unsplash.com/s/photos/${encodeURIComponent(q)}` },
+          { name: "Pexels", home: "https://www.pexels.com/", build: (q) => `https://www.pexels.com/search/${encodeURIComponent(q)}/` },
+          { name: "Pixabay", home: "https://pixabay.com/", build: (q) => `https://pixabay.com/images/search/${encodeURIComponent(q)}/` },
+          { name: "花瓣网", home: "https://huaban.com/", build: (q) => `https://huaban.com/search?q=${encodeURIComponent(q)}` },
+          { name: "Iconify 图标", home: "https://icon-sets.iconify.design/", build: (q) => `https://icon-sets.iconify.design/?query=${encodeURIComponent(q)}` }
         ]
       }
     ];
 
     const HISTORY_KEY = "hzy_omni_history";
     let currentTab = "all";
+    let activeGroupFilter = "全部";
     let lastItems = [];
     let activeSearchSeq = 0;
 
@@ -852,25 +934,74 @@
       historyRow.appendChild(clr);
     }
 
+    function renderPinnedBar() {
+      if (!pinnedBar) return;
+      pinnedBar.innerHTML = '<span class="mono-label">直达：</span>';
+      PINNED_ENGINES.forEach((eng) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pinned-engine-btn";
+        btn.textContent = `${eng.name} ↗`;
+        btn.addEventListener("click", () => {
+          const q = input.value.trim();
+          if (q) pushHistory(q);
+          window.open(q ? eng.build(q) : eng.home, "_blank", "noopener,noreferrer");
+        });
+        pinnedBar.appendChild(btn);
+      });
+    }
+
+    function renderGroupFilters() {
+      if (!groupFiltersEl) return;
+      const totalEngines = ENGINE_GROUPS.reduce((acc, g) => acc + g.engines.length, 0);
+      const options = [{ label: `全部 ${totalEngines}`, value: "全部" }, ...ENGINE_GROUPS.map((g) => ({ label: g.title, value: g.title }))];
+      groupFiltersEl.innerHTML = "";
+      options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `group-filter-pill${activeGroupFilter === opt.value ? " active" : ""}`;
+        btn.textContent = opt.label;
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", String(activeGroupFilter === opt.value));
+        btn.addEventListener("click", () => {
+          activeGroupFilter = opt.value;
+          renderGroupFilters();
+          renderLaunchers();
+        });
+        groupFiltersEl.appendChild(btn);
+      });
+    }
+
     function renderLaunchers() {
       launchersEl.innerHTML = "";
-      ENGINE_GROUPS.forEach((grp) => {
+      const groups = activeGroupFilter === "全部"
+        ? ENGINE_GROUPS
+        : ENGINE_GROUPS.filter((g) => g.title === activeGroupFilter);
+
+      groups.forEach((grp) => {
         const box = document.createElement("div");
         box.className = "launcher-group";
 
         const head = document.createElement("div");
         head.className = "launcher-group-head";
-        head.innerHTML = `<span class="launcher-group-title">${escapeHtml(grp.title)}</span>`;
+        head.innerHTML = `<span class="launcher-group-title">${escapeHtml(grp.title)} (${grp.engines.length})</span>`;
 
         const openAllBtn = document.createElement("button");
         openAllBtn.type = "button";
         openAllBtn.className = "launcher-open-all";
-        openAllBtn.textContent = "一键全开 ↗";
+        openAllBtn.textContent = "前 4 齐开 ↗";
+        openAllBtn.title = "同时打开该分类前 4 个核心引擎（浏览器如拦截弹窗请点允许）";
         openAllBtn.addEventListener("click", () => {
           const q = input.value.trim();
-          grp.engines.forEach((eng) => {
-            window.open(q ? eng.build(q) : eng.home, "_blank", "noopener,noreferrer");
+          if (q) pushHistory(q);
+          let blocked = false;
+          grp.engines.slice(0, 4).forEach((eng) => {
+            const win = window.open(q ? eng.build(q) : eng.home, "_blank", "noopener,noreferrer");
+            if (!win) blocked = true;
           });
+          if (blocked) {
+            showToast("浏览器拦截了连续弹窗，请在地址栏右侧允许本站弹出窗口");
+          }
         });
         head.appendChild(openAllBtn);
 
@@ -883,6 +1014,7 @@
           btn.textContent = eng.name;
           btn.addEventListener("click", () => {
             const q = input.value.trim();
+            if (q) pushHistory(q);
             window.open(q ? eng.build(q) : eng.home, "_blank", "noopener,noreferrer");
           });
           list.appendChild(btn);
@@ -928,6 +1060,47 @@
           meta: [w.publication_year ? `${w.publication_year}` : "", typeof w.cited_by_count === "number" ? `被引 ${w.cited_by_count}` : ""].filter(Boolean)
         };
       });
+    }
+
+    async function searchEuropePMC(q) {
+      const json = await fetchJsonTimeout(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${encodeURIComponent(q)}&format=json&pageSize=6`);
+      const list = (json.resultList && json.resultList.result) || [];
+      return list.map((r) => {
+        const link = r.pmcid
+          ? `https://europepmc.org/article/PMC/${r.pmcid}`
+          : r.pmid
+            ? `https://europepmc.org/article/MED/${r.pmid}`
+            : r.doi
+              ? `https://doi.org/${r.doi}`
+              : "https://europepmc.org/";
+        return {
+          source: "epmc",
+          badge: "Europe PMC",
+          badgeClass: "src-epmc",
+          title: stripTags(r.title || "Untitled Article"),
+          url: link,
+          oaUrl: r.isOpenAccess === "Y" && r.pmcid ? `https://europepmc.org/article/PMC/${r.pmcid}` : "",
+          snippet: [r.authorString || "Unknown authors", r.journalTitle].filter(Boolean).join(" · "),
+          meta: [r.pubYear ? `${r.pubYear}` : "", typeof r.citedByCount === "number" ? `被引 ${r.citedByCount}` : ""].filter(Boolean)
+        };
+      });
+    }
+
+    async function searchHuggingFace(q) {
+      const json = await fetchJsonTimeout(`https://huggingface.co/api/models?search=${encodeURIComponent(q)}&limit=6`);
+      const models = Array.isArray(json) ? json : [];
+      return models.map((m) => ({
+        source: "hf",
+        badge: "Hugging Face 模型",
+        badgeClass: "src-hf",
+        title: m.id || m.modelId || "Model",
+        url: `https://huggingface.co/${m.id || m.modelId}`,
+        snippet: m.pipeline_tag ? `任务类型：${m.pipeline_tag}` : "开源 AI 模型与权重仓库",
+        meta: [
+          typeof m.downloads === "number" ? `下载 ${Number(m.downloads).toLocaleString()}` : "",
+          typeof m.likes === "number" ? `♥ ${m.likes}` : ""
+        ].filter(Boolean)
+      }));
     }
 
     async function searchGitHub(q) {
@@ -1059,7 +1232,7 @@
       resultsEl.innerHTML = "";
 
       if (!visible.length) {
-        resultsEl.innerHTML = '<div class="search-empty" style="grid-column: 1 / -1;">当前分类下暂无直出结果，可以切换其他来源标签或点击下方 16 大引擎直达。</div>';
+        resultsEl.innerHTML = '<div class="search-empty" style="grid-column: 1 / -1;">当前分类下暂无直出结果，可以切换其他来源标签或点击下方 64 大引擎直达。</div>';
         return;
       }
 
@@ -1118,7 +1291,7 @@
       lastItems = [];
 
       statusEl.classList.remove("hidden");
-      statusEl.textContent = `正在并发检索「${q}」：OpenAlex · GitHub · Wikipedia · Internet Archive · Open Library · 本站…`;
+      statusEl.textContent = `正在并发检索「${q}」：OpenAlex · Europe PMC · GitHub · Hugging Face · Wikipedia · Archive · Open Library · 本站…`;
 
       tabsEl.classList.add("hidden");
       resultsEl.classList.remove("hidden");
@@ -1130,12 +1303,14 @@
       }
 
       const tasks = [
-        { name: "学术论文", fn: () => searchOpenAlex(q) },
-        { name: "开源代码", fn: () => searchGitHub(q) },
-        { name: "公开百科", fn: () => searchWikipedia(q) },
-        { name: "数字档案", fn: () => searchArchive(q) },
-        { name: "公开图书", fn: () => searchOpenLibrary(q) },
-        { name: "本站内容", fn: () => Promise.resolve(searchLocal(q)) }
+        { name: "OpenAlex", fn: () => searchOpenAlex(q) },
+        { name: "Europe PMC", fn: () => searchEuropePMC(q) },
+        { name: "GitHub", fn: () => searchGitHub(q) },
+        { name: "Hugging Face", fn: () => searchHuggingFace(q) },
+        { name: "Wikipedia", fn: () => searchWikipedia(q) },
+        { name: "Archive", fn: () => searchArchive(q) },
+        { name: "Open Library", fn: () => searchOpenLibrary(q) },
+        { name: "本站", fn: () => Promise.resolve(searchLocal(q)) }
       ];
 
       const settled = await Promise.allSettled(tasks.map((t) => t.fn()));
@@ -1212,7 +1387,9 @@
       });
     }
 
+    renderPinnedBar();
     renderHistory();
+    renderGroupFilters();
     renderLaunchers();
   }
 
