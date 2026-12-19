@@ -11,7 +11,6 @@
   };
 
   const els = {
-    brandAvatar: document.getElementById("brand-avatar"),
     brandName: document.getElementById("brand-name"),
     heroBannerImg: document.getElementById("hero-banner-img"),
     liveClock: document.getElementById("live-clock"),
@@ -96,7 +95,6 @@
   function renderSiteChrome() {
     document.title = data.site.title;
     if (els.brandName) els.brandName.textContent = data.site.brandName;
-    if (els.brandAvatar) els.brandAvatar.src = data.site.avatar;
     if (els.footerGithub) els.footerGithub.href = data.site.github;
     if (els.footerYear) els.footerYear.textContent = String(new Date().getFullYear());
   }

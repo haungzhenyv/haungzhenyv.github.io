@@ -11,7 +11,6 @@ window.SITE_DATA = {
   site: {
     title: "HZY · 晴空小站",
     brandName: "晴空小站",
-    avatar: "./assets/anime-avatar.jpg",
     bannerDay: "./assets/anime-sky-scenery.jpg",
     bannerNight: "./assets/anime-twilight-stars.jpg",
     github: "https://github.com/haungzhenyv"
@@ -63,7 +62,7 @@ window.SITE_DATA = {
       date: "2026-12-01",
       category: "指南",
       readTime: "2 分钟",
-      cover: "./assets/anime-avatar.jpg",
+      cover: "./assets/anime-study-window.jpg",
       excerpt: "不需要数据库或后台，直接修改 data/site-content.js 并推送到 GitHub 即可更新。",
       content: `
         <ol>
@@ -96,13 +95,6 @@ window.SITE_DATA = {
       tag: "星夜横幅",
       caption: "海边小镇灯火初亮，流星划过粉紫暮空。",
       image: "./assets/anime-twilight-stars.jpg"
-    },
-    {
-      id: "gal-avatar",
-      title: "晴空耳机少年",
-      tag: "站标头像",
-      caption: "晴蓝天空下的清爽头像，伴着两片樱花。",
-      image: "./assets/anime-avatar.jpg"
     }
   ],
 
