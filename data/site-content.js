@@ -13,7 +13,12 @@ window.SITE_DATA = {
     brandName: "晴空小站",
     bannerDay: "./assets/anime-sky-scenery.jpg",
     bannerNight: "./assets/anime-twilight-stars.jpg",
-    github: "https://github.com/haungzhenyv"
+    github: "https://github.com/haungzhenyv",
+    // 部署 worker/worker.js 后可在此填入 Worker URL（仅填地址，切勿填 API Key）
+    searchBackend: {
+      workerUrl: "",
+      defaultProvider: "auto"
+    }
   },
 
   posts: [

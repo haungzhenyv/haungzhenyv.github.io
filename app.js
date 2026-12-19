@@ -50,6 +50,18 @@
     lightboxImg: document.getElementById("lightbox-img"),
     lightboxCaption: document.getElementById("lightbox-caption"),
     closeLightboxBtn: document.getElementById("close-lightbox-btn"),
+    backendModal: document.getElementById("backend-modal"),
+    openBackendBtn: document.getElementById("open-backend-btn"),
+    closeBackendBtn: document.getElementById("close-backend-btn"),
+    backendStatusDot: document.getElementById("backend-status-dot"),
+    backendStatusText: document.getElementById("backend-status-text"),
+    backendUrlInput: document.getElementById("backend-url-input"),
+    backendProviderSelect: document.getElementById("backend-provider-select"),
+    backendTokenInput: document.getElementById("backend-token-input"),
+    backendTestBtn: document.getElementById("backend-test-btn"),
+    backendSaveBtn: document.getElementById("backend-save-btn"),
+    backendClearBtn: document.getElementById("backend-clear-btn"),
+    backendTestResult: document.getElementById("backend-test-result"),
     toast: document.getElementById("toast")
   };
 
@@ -152,12 +164,17 @@
     document.body.style.overflow = "hidden";
   }
 
+  function syncBodyScrollLock() {
+    const anyOpen = [els.readerModal, els.searchModal, els.lightboxModal, els.backendModal].some(
+      (m) => m && !m.classList.contains("hidden")
+    );
+    document.body.style.overflow = anyOpen ? "hidden" : "";
+  }
+
   function closeLightbox() {
     if (!els.lightboxModal) return;
     els.lightboxModal.classList.add("hidden");
-    if (els.readerModal.classList.contains("hidden") && els.searchModal.classList.contains("hidden")) {
-      document.body.style.overflow = "";
-    }
+    syncBodyScrollLock();
   }
 
   function renderCategoryFilters() {
@@ -256,8 +273,8 @@
 
   function closeReader() {
     els.readerModal.classList.add("hidden");
-    document.body.style.overflow = "";
     state.activePostId = null;
+    syncBodyScrollLock();
     if (window.location.hash.startsWith("#post-")) {
       history.replaceState(null, "", window.location.pathname + window.location.search);
     }
@@ -273,9 +290,7 @@
 
   function closeSearch() {
     els.searchModal.classList.add("hidden");
-    if (els.readerModal.classList.contains("hidden") && els.lightboxModal.classList.contains("hidden")) {
-      document.body.style.overflow = "";
-    }
+    syncBodyScrollLock();
   }
 
   function renderSearchResults(query) {
@@ -412,7 +427,9 @@
         e.preventDefault();
         openSearch();
       } else if (e.key === "Escape") {
-        if (els.lightboxModal && !els.lightboxModal.classList.contains("hidden")) closeLightbox();
+        if (els.backendModal && !els.backendModal.classList.contains("hidden")) {
+          if (window.__closeBackendModal) window.__closeBackendModal();
+        } else if (els.lightboxModal && !els.lightboxModal.classList.contains("hidden")) closeLightbox();
         else if (!els.searchModal.classList.contains("hidden")) closeSearch();
         else if (!els.readerModal.classList.contains("hidden")) closeReader();
       }
@@ -547,6 +564,7 @@
     const historyRow = document.getElementById("omni-history-row");
     const tabsEl = document.getElementById("omni-source-tabs");
     const statusEl = document.getElementById("omni-status");
+    const answerEl = document.getElementById("omni-answer");
     const resultsEl = document.getElementById("omni-results");
     const pinnedBar = document.getElementById("omni-pinned-bar");
     const groupFiltersEl = document.getElementById("omni-group-filters");
@@ -555,8 +573,90 @@
 
     if (!form || !input || !resultsEl || !launchersEl) return;
 
+    const BACKEND_STORAGE_KEYS = {
+      url: "hzy_worker_url",
+      token: "hzy_worker_token",
+      provider: "hzy_worker_provider"
+    };
+
+    const PROVIDER_LABELS = {
+      serper: "Google",
+      tavily: "Tavily",
+      brave: "Brave"
+    };
+
+    function normalizeWorkerUrl(raw) {
+      const cleaned = String(raw || "").trim().replace(/\/+$/, "");
+      if (!cleaned) return "";
+      if (!/^https?:\/\//i.test(cleaned)) return "";
+      return cleaned;
+    }
+
+    function getBackendConfig() {
+      let storedUrl = "";
+      let storedToken = "";
+      let storedProvider = "";
+      try {
+        storedUrl = localStorage.getItem(BACKEND_STORAGE_KEYS.url) || "";
+        storedToken = localStorage.getItem(BACKEND_STORAGE_KEYS.token) || "";
+        storedProvider = localStorage.getItem(BACKEND_STORAGE_KEYS.provider) || "";
+      } catch (e) {}
+      const siteCfg = (data.site && data.site.searchBackend) || {};
+      const workerUrl = normalizeWorkerUrl(storedUrl || siteCfg.workerUrl || "");
+      const rawProvider = (storedProvider || siteCfg.defaultProvider || "auto").trim().toLowerCase();
+      const provider = ["auto", "serper", "tavily", "brave"].includes(rawProvider) ? rawProvider : "auto";
+      return {
+        workerUrl,
+        token: storedToken.trim(),
+        provider
+      };
+    }
+
+    function updateBackendStatusUi() {
+      const cfg = getBackendConfig();
+      const isConnected = Boolean(cfg.workerUrl);
+      if (els.backendStatusDot) els.backendStatusDot.classList.toggle("connected", isConnected);
+      if (els.backendStatusText) {
+        els.backendStatusText.textContent = isConnected ? "自建引擎 · 已连接" : "自建引擎 · 未连接";
+      }
+      input.placeholder = isConnected
+        ? "已连接自建全网引擎：搜全网网页、论文、代码、百科、图书…"
+        : "搜全网论文、开源代码、百科、图书、图片…";
+    }
+
+    function setBackendFeedback(msg, kind) {
+      if (!els.backendTestResult) return;
+      els.backendTestResult.textContent = msg;
+      els.backendTestResult.classList.remove("hidden", "ok", "err");
+      if (kind) els.backendTestResult.classList.add(kind);
+    }
+
+    function openBackendModal() {
+      if (!els.backendModal) return;
+      const cfg = getBackendConfig();
+      if (els.backendUrlInput) els.backendUrlInput.value = cfg.workerUrl;
+      if (els.backendProviderSelect) els.backendProviderSelect.value = cfg.provider;
+      if (els.backendTokenInput) els.backendTokenInput.value = cfg.token;
+      if (els.backendTestResult) {
+        els.backendTestResult.classList.add("hidden");
+        els.backendTestResult.textContent = "";
+      }
+      els.backendModal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      if (els.backendUrlInput) setTimeout(() => els.backendUrlInput.focus(), 20);
+    }
+
+    function closeBackendModal() {
+      if (!els.backendModal) return;
+      els.backendModal.classList.add("hidden");
+      syncBodyScrollLock();
+    }
+
+    window.__closeBackendModal = closeBackendModal;
+
     const SOURCE_META = [
       { key: "all", label: "全部" },
+      { key: "web", label: "全网网页" },
       { key: "openalex", label: "OpenAlex" },
       { key: "epmc", label: "Europe PMC" },
       { key: "github", label: "GitHub" },
@@ -837,16 +937,60 @@
       return String(html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
     }
 
-    async function fetchJsonTimeout(url, ms = 8500) {
+    async function fetchJsonTimeout(url, ms = 8500, options = {}) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), ms);
       try {
-        const res = await fetch(url, { signal: ctrl.signal });
+        const res = await fetch(url, { ...options, signal: ctrl.signal });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return await res.json();
       } finally {
         clearTimeout(timer);
       }
+    }
+
+    async function searchCustomWorker(q, cfg) {
+      const endpoint = `${cfg.workerUrl}/search?q=${encodeURIComponent(q)}&provider=${encodeURIComponent(cfg.provider)}&limit=8`;
+      const headers = {};
+      if (cfg.token) headers["X-Search-Token"] = cfg.token;
+      const json = await fetchJsonTimeout(endpoint, 10000, { headers });
+      if (!json || json.ok !== true || !Array.isArray(json.results)) {
+        throw new Error((json && json.error) || "Invalid worker response");
+      }
+      const pName = PROVIDER_LABELS[json.provider] || json.provider || "Web";
+      const items = json.results.map((r) => ({
+        source: "web",
+        badge: `全网 · ${pName}`,
+        badgeClass: "src-web",
+        title: r.title || r.url || "Untitled Page",
+        url: r.url || "",
+        snippet: r.snippet || "",
+        meta: [r.domain || "", r.date || ""].filter(Boolean)
+      })).filter((it) => it.url);
+
+      return {
+        provider: json.provider || "",
+        answer: typeof json.answer === "string" ? json.answer.trim() : "",
+        items
+      };
+    }
+
+    function renderAnswerCard(answer, provider) {
+      if (!answerEl) return;
+      if (!answer) {
+        answerEl.classList.add("hidden");
+        answerEl.innerHTML = "";
+        return;
+      }
+      const pName = PROVIDER_LABELS[provider] || provider || "自建引擎";
+      answerEl.innerHTML = `
+        <div class="omni-answer-head">
+          <span>即时摘要</span>
+          <span class="meta-label">来源：${escapeHtml(pName)}</span>
+        </div>
+        <p class="omni-answer-body">${escapeHtml(answer)}</p>
+      `;
+      answerEl.classList.remove("hidden");
     }
 
     async function searchOpenAlex(q) {
@@ -1018,7 +1162,9 @@
     function renderTabs() {
       tabsEl.classList.remove("hidden");
       tabsEl.innerHTML = "";
+      const hasWeb = Boolean(getBackendConfig().workerUrl) || lastItems.some((it) => it.source === "web");
       SOURCE_META.forEach((src) => {
+        if (src.key === "web" && !hasWeb) return;
         const count = src.key === "all" ? lastItems.length : lastItems.filter((it) => it.source === src.key).length;
         const btn = document.createElement("button");
         btn.type = "button";
@@ -1086,13 +1232,19 @@
       const t0 = performance.now();
       currentTab = "all";
       lastItems = [];
+      renderAnswerCard("", "");
       statusEl.classList.remove("hidden");
       statusEl.textContent = `正在检索「${q}」…`;
       tabsEl.classList.add("hidden");
       resultsEl.classList.remove("hidden");
       resultsEl.innerHTML = Array.from({ length: 4 }, () => '<div class="omni-skeleton"></div>').join("");
 
-      const tasks = [
+      const backendCfg = getBackendConfig();
+      const tasks = [];
+      if (backendCfg.workerUrl) {
+        tasks.push({ name: "自建全网引擎", isWeb: true, fn: () => searchCustomWorker(q, backendCfg) });
+      }
+      tasks.push(
         { name: "OpenAlex", fn: () => searchOpenAlex(q) },
         { name: "Europe PMC", fn: () => searchEuropePMC(q) },
         { name: "GitHub", fn: () => searchGitHub(q) },
@@ -1101,22 +1253,39 @@
         { name: "Archive", fn: () => searchArchive(q) },
         { name: "Open Library", fn: () => searchOpenLibrary(q) },
         { name: "本站", fn: () => Promise.resolve(searchLocal(q)) }
-      ];
+      );
 
       const settled = await Promise.allSettled(tasks.map((t) => t.fn()));
       if (seq !== activeSearchSeq) return;
 
       const failed = [];
       const bucketed = [];
+      let webTop = [];
+      let webAnswer = "";
+      let webProvider = "";
+
       settled.forEach((res, idx) => {
+        const task = tasks[idx];
+        if (task.isWeb) {
+          if (res.status === "fulfilled" && res.value && Array.isArray(res.value.items)) {
+            webAnswer = res.value.answer || "";
+            webProvider = res.value.provider || "";
+            webTop = res.value.items.slice(0, 4);
+            const rest = res.value.items.slice(4);
+            if (rest.length) bucketed.push(rest);
+          } else {
+            failed.push(task.name);
+          }
+          return;
+        }
         if (res.status === "fulfilled" && Array.isArray(res.value)) bucketed.push(res.value);
         else {
           bucketed.push([]);
-          failed.push(tasks[idx].name);
+          failed.push(task.name);
         }
       });
 
-      const mixed = [];
+      const mixed = [...webTop];
       const maxLen = Math.max(0, ...bucketed.map((b) => b.length));
       for (let i = 0; i < maxLen; i++) {
         for (let b = 0; b < bucketed.length; b++) {
@@ -1125,6 +1294,7 @@
       }
 
       lastItems = mixed;
+      renderAnswerCard(webAnswer, webProvider);
       const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
       const warn = failed.length ? `（未响应节点：${failed.join(" / ")}，可用下方引擎直达）` : "";
       statusEl.textContent = `已汇总 ${lastItems.length} 条结果 · 耗时 ${elapsed}s ${warn}`;
@@ -1159,11 +1329,81 @@
       clearBtn.classList.add("hidden");
       tabsEl.classList.add("hidden");
       statusEl.classList.add("hidden");
+      renderAnswerCard("", "");
       resultsEl.classList.add("hidden");
       resultsEl.innerHTML = "";
       launchHint.textContent = "输入关键词后点击直接带词跳转";
       input.focus();
     });
+
+    if (els.openBackendBtn) els.openBackendBtn.addEventListener("click", openBackendModal);
+    if (els.closeBackendBtn) els.closeBackendBtn.addEventListener("click", closeBackendModal);
+    if (els.backendModal) {
+      els.backendModal.addEventListener("click", (e) => {
+        if (e.target === els.backendModal) closeBackendModal();
+      });
+    }
+
+    if (els.backendTestBtn) {
+      els.backendTestBtn.addEventListener("click", async () => {
+        const rawUrl = els.backendUrlInput ? els.backendUrlInput.value : "";
+        const cleanUrl = normalizeWorkerUrl(rawUrl);
+        if (!cleanUrl) {
+          setBackendFeedback("请输入有效的 Worker 地址（以 https:// 或 http:// 开头）。", "err");
+          return;
+        }
+        setBackendFeedback("正在检测 Worker 节点状态…", "");
+        try {
+          const json = await fetchJsonTimeout(`${cleanUrl}/health`, 8000);
+          if (!json || json.ok !== true) throw new Error("响应格式不匹配");
+          const providers = Array.isArray(json.providers) && json.providers.length
+            ? json.providers.join(", ")
+            : "尚未配置任何 API Key";
+          const tokenHint = json.tokenRequired ? " · 需要访问口令" : " · 无需口令";
+          setBackendFeedback(`连接成功！已启用检索源：${providers}${tokenHint}`, "ok");
+        } catch (err) {
+          setBackendFeedback(`连接失败：${err && err.message ? err.message : "请检查地址、CORS 或网络"}`, "err");
+        }
+      });
+    }
+
+    if (els.backendSaveBtn) {
+      els.backendSaveBtn.addEventListener("click", () => {
+        const rawUrl = els.backendUrlInput ? els.backendUrlInput.value : "";
+        const cleanUrl = normalizeWorkerUrl(rawUrl);
+        if (!cleanUrl) {
+          setBackendFeedback("保存失败：请输入以 https:// 或 http:// 开头的 Worker 地址。", "err");
+          return;
+        }
+        const provider = els.backendProviderSelect ? els.backendProviderSelect.value : "auto";
+        const token = els.backendTokenInput ? els.backendTokenInput.value.trim() : "";
+        try {
+          localStorage.setItem(BACKEND_STORAGE_KEYS.url, cleanUrl);
+          localStorage.setItem(BACKEND_STORAGE_KEYS.provider, provider);
+          if (token) localStorage.setItem(BACKEND_STORAGE_KEYS.token, token);
+          else localStorage.removeItem(BACKEND_STORAGE_KEYS.token);
+        } catch (e) {}
+        updateBackendStatusUi();
+        closeBackendModal();
+        showToast("已保存并启用自建全网引擎");
+      });
+    }
+
+    if (els.backendClearBtn) {
+      els.backendClearBtn.addEventListener("click", () => {
+        try {
+          localStorage.removeItem(BACKEND_STORAGE_KEYS.url);
+          localStorage.removeItem(BACKEND_STORAGE_KEYS.token);
+          localStorage.removeItem(BACKEND_STORAGE_KEYS.provider);
+        } catch (e) {}
+        if (els.backendUrlInput) els.backendUrlInput.value = "";
+        if (els.backendTokenInput) els.backendTokenInput.value = "";
+        if (els.backendProviderSelect) els.backendProviderSelect.value = "auto";
+        updateBackendStatusUi();
+        setBackendFeedback("已断开并清空本地配置。", "");
+        showToast("已断开自建全网引擎");
+      });
+    }
 
     if (quickChips) {
       quickChips.querySelectorAll("[data-q]").forEach((btn) => {
@@ -1171,6 +1411,7 @@
       });
     }
 
+    updateBackendStatusUi();
     renderPinnedBar();
     renderHistory();
     renderGroupFilters();

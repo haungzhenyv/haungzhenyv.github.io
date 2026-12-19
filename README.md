@@ -13,3 +13,9 @@ git commit -m "update"
 git push
 ```
 约 30 秒后刷新 `https://haungzhenyv.github.io` 生效。
+
+## 自建全网搜索引擎（Cloudflare Workers）
+
+- [`worker/worker.js`](./worker/worker.js)：零依赖 Cloudflare Worker 代理，支持 Serper (Google)、Tavily（网页 + 摘要）、Brave Search 多源自动切换，带 CORS 白名单与可选口令保护。
+- [`worker/wrangler.toml`](./worker/wrangler.toml)：Wrangler 部署配置模板。
+- [`worker/部署指南_5分钟免费上线.md`](./worker/部署指南_5分钟免费上线.md)：网页端 0 命令行部署与接入步骤说明（所有 API Key 仅存储在 Cloudflare Secrets 中）。

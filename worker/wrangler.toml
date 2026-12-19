@@ -1,0 +1,13 @@
+name = "hzy-omni-search"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# 使用 Wrangler 命令行部署时，请通过 secret put 设置密钥（切勿明文写入此文件）：
+#   npx wrangler secret put SERPER_API_KEY
+#   npx wrangler secret put TAVILY_API_KEY
+#   npx wrangler secret put BRAVE_API_KEY
+# 可选防盗刷口令：
+#   npx wrangler secret put SEARCH_TOKEN
+# 可选自定义允许来源（逗号分隔，默认允许 https://haungzhenyv.github.io 和 localhost）：
+# [vars]
+# ALLOWED_ORIGINS = "https://haungzhenyv.github.io"

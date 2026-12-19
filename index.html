@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=20261219b" />
+  <link rel="stylesheet" href="./styles.css?v=20261219c" />
   <script>
     (function () {
       try {
@@ -108,11 +108,22 @@
             <button class="omni-chip" type="button" data-q="Design">Design</button>
           </div>
           <div class="omni-history-row hidden" id="omni-history-row"></div>
+          <button
+            class="backend-status-btn"
+            id="open-backend-btn"
+            type="button"
+            title="配置 Cloudflare Workers 自建全网搜索引擎"
+          >
+            <span class="status-dot" id="backend-status-dot" aria-hidden="true"></span>
+            <span id="backend-status-text">自建引擎 · 未连接</span>
+          </button>
         </div>
 
         <div class="omni-tabs hidden" id="omni-source-tabs" role="tablist" aria-label="结果来源筛选"></div>
 
         <div class="omni-status hidden" id="omni-status" role="status" aria-live="polite"></div>
+
+        <div class="omni-answer-card hidden" id="omni-answer"></div>
 
         <div class="omni-results-grid hidden" id="omni-results"></div>
 
@@ -234,9 +245,58 @@
     </div>
   </div>
 
+  <!-- 自建全网搜索引擎配置弹窗 -->
+  <div class="modal-backdrop hidden" id="backend-modal" role="dialog" aria-modal="true" aria-labelledby="backend-modal-title">
+    <div class="backend-shell">
+      <div class="backend-header">
+        <h3 class="backend-title" id="backend-modal-title">自建全网搜索引擎（Cloudflare Workers）</h3>
+        <button class="tool-btn close-btn" id="close-backend-btn" type="button" aria-label="关闭配置弹窗">✕ 关闭</button>
+      </div>
+      <div class="backend-body">
+        <div class="backend-field">
+          <label for="backend-url-input">Worker 服务地址</label>
+          <input
+            id="backend-url-input"
+            type="url"
+            placeholder="https://hzy-omni-search.你的子域.workers.dev"
+            autocomplete="off"
+          />
+        </div>
+        <div class="backend-field">
+          <label for="backend-provider-select">默认检索源</label>
+          <select id="backend-provider-select">
+            <option value="auto">auto · 自动选择（Serper → Tavily → Brave）</option>
+            <option value="serper">serper · Google 实时网页</option>
+            <option value="tavily">tavily · 网页结果 + 即时摘要</option>
+            <option value="brave">brave · Brave Search</option>
+          </select>
+        </div>
+        <div class="backend-field">
+          <label for="backend-token-input">访问口令（可选 <code>SEARCH_TOKEN</code>）</label>
+          <input
+            id="backend-token-input"
+            type="password"
+            placeholder="如未在 Worker 设置口令可留空"
+            autocomplete="off"
+          />
+        </div>
+        <div class="backend-actions">
+          <button class="tool-btn" id="backend-test-btn" type="button">测试连接</button>
+          <button class="btn-search-primary" id="backend-save-btn" type="button">保存并启用</button>
+          <button class="tool-btn backend-clear-btn" id="backend-clear-btn" type="button">断开清空</button>
+        </div>
+        <div class="backend-test-result hidden" id="backend-test-result" role="status" aria-live="polite"></div>
+        <p class="backend-help">
+          配置保存在当前浏览器本地。所有搜索 API Key 仅放在 Cloudflare Worker Secrets 中，不会上传到 GitHub。详细部署步骤见仓库内
+          <code>worker/部署指南_5分钟免费上线.md</code>。
+        </p>
+      </div>
+    </div>
+  </div>
+
   <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="./data/site-content.js?v=20261219b"></script>
-  <script src="./app.js?v=20261219b"></script>
+  <script src="./data/site-content.js?v=20261219c"></script>
+  <script src="./app.js?v=20261219c"></script>
 </body>
 </html>

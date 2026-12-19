@@ -555,11 +555,76 @@ body {
 .src-archive { background: var(--accent-sakura-soft); color: var(--accent-sakura); }
 .src-openlibrary { background: rgba(168, 85, 247, 0.14); color: #9333EA; }
 .src-local { background: var(--accent-sakura-soft); color: var(--accent-sakura); }
+.src-web { background: rgba(37, 99, 235, 0.14); color: #1D4ED8; }
 
 [data-theme="dark"] .src-epmc { color: #38BDF8; }
 [data-theme="dark"] .src-github { color: #A5B4FC; }
 [data-theme="dark"] .src-hf { color: #FBBF24; }
 [data-theme="dark"] .src-openlibrary { color: #C084FC; }
+[data-theme="dark"] .src-web { color: #93C5FD; background: rgba(96, 165, 250, 0.2); }
+
+/* 自建引擎状态按钮与即时摘要卡片 */
+.backend-status-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+}
+
+.backend-status-btn:hover {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--text-muted);
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+
+.status-dot.connected {
+  background-color: var(--accent-mint);
+  opacity: 1;
+  box-shadow: 0 0 0 3px var(--accent-mint-soft);
+}
+
+.omni-answer-card {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(135deg, var(--accent-blue-soft), var(--bg-subtle));
+}
+
+.omni-answer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-blue);
+}
+
+.omni-answer-body {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text-primary);
+}
 
 .oa-pill {
   padding: 1px 7px;
@@ -1316,6 +1381,135 @@ body {
   padding: 12px 18px 16px;
   font-size: 13.5px;
   color: var(--text-secondary);
+}
+
+/* 自建引擎配置弹窗 */
+.backend-shell {
+  width: min(520px, 100%);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.34);
+}
+
+.backend-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.backend-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.backend-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.backend-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.backend-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.backend-field label code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background-color: var(--bg-subtle);
+  color: var(--accent-blue);
+}
+
+.backend-field input,
+.backend-field select {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.backend-field input:focus,
+.backend-field select:focus {
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px var(--accent-blue-soft);
+}
+
+.backend-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.backend-actions .btn-search-primary {
+  padding: 7px 16px;
+  font-size: 13px;
+}
+
+.backend-actions .tool-btn {
+  padding: 7px 13px;
+  border-radius: 999px;
+}
+
+.backend-clear-btn {
+  margin-left: auto;
+  color: var(--accent-sakura);
+}
+
+.backend-test-result {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  line-height: 1.5;
+  border: 1px solid var(--border-hairline);
+}
+
+.backend-test-result.ok {
+  background-color: var(--accent-mint-soft);
+  border-color: var(--accent-mint);
+  color: var(--accent-mint);
+}
+
+.backend-test-result.err {
+  background-color: var(--accent-sakura-soft);
+  border-color: var(--accent-sakura);
+  color: var(--accent-sakura);
+}
+
+.backend-help {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.backend-help code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--accent-blue);
 }
 
 /* Toast */
